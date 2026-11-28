@@ -138,10 +138,10 @@
               type="button"
               onclick="openStatusModal()"
               title="Click to inspect Cloud Sync &amp; Backblaze B2 status"
-              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100/70 transition cursor-pointer truncate"
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100/70 transition cursor-pointer truncate"
             >
-              <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
-              <span id="sync-status-text" class="truncate">Connecting Cloud...</span>
+              <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse shrink-0"></span>
+              <span id="sync-status-text" class="truncate">Syncing Cloud...</span>
             </button>
           </div>
           <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">
@@ -254,29 +254,31 @@
       </button>
     </section>
 
-    <!-- Actionable Banner if /api/b2-sign or Firestore needs setup -->
-    <section id="backend-alert-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-300/90 p-4 sm:p-5 shadow-xs">
+    <!-- Actionable Error Banner (Displays exact HTTP status code & response text if B2 fails) -->
+    <section id="backend-alert-banner" class="hidden rounded-2xl bg-rose-50 border border-rose-300 p-4 sm:p-5 shadow-xs">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-start gap-3">
-          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
-            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        <div class="flex items-start gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="alert-circle" class="w-5 h-5"></i>
           </div>
-          <div>
-            <h3 id="backend-alert-title" class="text-sm font-bold text-amber-950">
-              Vercel Signer Endpoint Notice
+          <div class="min-w-0 flex-1">
+            <h3 id="backend-alert-title" class="text-sm font-bold text-rose-950">
+              Backblaze B2 Upload Error
             </h3>
-            <p id="backend-alert-desc" class="text-xs text-amber-800 mt-0.5 leading-relaxed">
-              Deploy <code class="font-mono bg-amber-100 px-1 py-0.5 rounded">api/b2-sign.js</code> in your GitHub repository on Vercel so 200 MB uploads transfer directly to Backblaze B2.
+            <p id="backend-alert-desc" class="text-xs font-mono text-rose-800 mt-1 leading-relaxed break-words">
+              Details will appear here.
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onclick="openStatusModal()"
-          class="self-start sm:self-center shrink-0 px-3.5 py-2 rounded-xl bg-amber-900 hover:bg-amber-950 text-white text-xs font-semibold transition cursor-pointer"
-        >
-          View Setup Details
-        </button>
+        <div class="flex items-center gap-2 self-start sm:self-center shrink-0">
+          <button
+            type="button"
+            onclick="document.getElementById('backend-alert-banner').classList.add('hidden')"
+            class="px-3 py-1.5 rounded-xl bg-white border border-rose-200 hover:bg-rose-100 text-rose-800 text-xs font-semibold transition cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
       </div>
     </section>
 
@@ -304,7 +306,7 @@
             <option value="newest">Newest First</option>
             <option value="oldest">Oldest First</option>
             <option value="largest">Largest Size</option>
-            <option value="title_az">Title A-Z</option>
+            <option value="title_az">Name A-Z</option>
           </select>
         </div>
       </div>
@@ -338,10 +340,10 @@
     <!-- Active Folder Banner -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       <div>
-        <h3 id="active-folder-heading" class="text-lg font-bold text-slate-900 flex items-center gap-2">
+        <h3 id="active-folder-heading" class="text-lg font-bold text-slate-900 flex flex-wrap items-center gap-2">
           <span>1. Test Papers</span>
           <span class="text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-md bg-slate-200/70 text-slate-700">
-            Files Only (PDF, DOC, DOCX, ZIP • Max 200 MB)
+            Files Only: PDF, DOC, DOCX, ZIP • Max 200 MB
           </span>
         </h3>
         <p id="active-folder-sub" class="text-xs text-slate-500 mt-0.5">
@@ -359,7 +361,7 @@
       </button>
     </div>
 
-    <!-- Loading Skeleton State (Dismissed immediately on IndexedDB load or 3.5s timeout) -->
+    <!-- Loading Skeleton State -->
     <div id="loading-state" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
       <div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3 animate-pulse">
         <div class="h-4 bg-slate-200 rounded w-1/3"></div>
@@ -418,7 +420,7 @@
         <div>
           <h3 class="text-base font-bold">Upload Academic Resource</h3>
           <p class="text-xs text-slate-300 mt-0.5">
-            Uploading as <span id="upload-modal-username" class="font-semibold text-indigo-300">Student</span> • Max 200 MB
+            Uploading as <span id="upload-modal-username" class="font-semibold text-indigo-300">Student</span> • Backblaze B2 (Max 200 MB)
           </p>
         </div>
         <button type="button" onclick="closeUploadModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
@@ -438,7 +440,7 @@
           >
             <option value="test_papers">1. Test Papers (Files Only: PDF, DOC, DOCX, ZIP)</option>
             <option value="books">2. Books (Files Only: PDF, EPUB, DOC, DOCX, ZIP)</option>
-            <option value="good_questions">3. Good Questions (Photos + Files: JPG, PNG, WEBP, HEIC, PDF, DOC, DOCX, ZIP)</option>
+            <option value="good_questions">3. Good Questions (Photos + Files: JPG, PNG, WEBP, PDF, DOC, DOCX, ZIP)</option>
           </select>
         </div>
 
@@ -598,23 +600,30 @@
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
           <div class="flex items-center justify-between">
             <span class="font-bold text-slate-900">Connection State</span>
-            <span id="diag-badge" class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Shared Cloud Live</span>
+            <span id="diag-badge" class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-semibold">Connecting...</span>
           </div>
           <p id="diag-detail-text" class="text-xs text-slate-600 leading-relaxed">
-            Connected to Firebase Firestore (artifacts/orzvault/public/data/studyvault_resources) and Backblaze B2 presigned uploads (/api/b2-sign).
+            Initializing Firebase Anonymous Auth (20s timeout + background retry) and Backblaze B2 presigned uploads (/api/b2-sign).
           </p>
         </div>
 
         <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200/80 space-y-1.5">
-          <div class="font-bold text-indigo-950 text-xs uppercase tracking-wider">Architecture Checklist</div>
+          <div class="font-bold text-indigo-950 text-xs uppercase tracking-wider">Decoupled Architecture</div>
           <ul class="text-xs text-indigo-900 space-y-1 list-disc pl-4">
-            <li><strong>Metadata Sync:</strong> Firebase Firestore collection <code class="font-mono bg-white px-1 rounded">artifacts/orzvault/public/data/studyvault_resources</code></li>
-            <li><strong>File Upload Signer:</strong> Vercel Serverless Function <code class="font-mono bg-white px-1 rounded">/api/b2-sign</code> &rarr; Direct <code class="font-mono bg-white px-1 rounded">PUT</code> to Backblaze B2 (up to 200 MB/file)</li>
-            <li><strong>Offline Fallback:</strong> IndexedDB (<code class="font-mono bg-white px-1 rounded">StudyVaultLocalCache</code>) stores local blobs automatically</li>
+            <li><strong>File Upload Signer:</strong> <code class="font-mono bg-white px-1 rounded">POST /api/b2-sign</code> &rarr; Direct <code class="font-mono bg-white px-1 rounded">PUT</code> to Backblaze B2 (runs independently even while Firebase connects)</li>
+            <li><strong>Metadata Sync:</strong> Firebase Firestore <code class="font-mono bg-white px-1 rounded">artifacts/orzvault/public/data/studyvault_resources</code></li>
+            <li><strong>Local Instant Cache:</strong> IndexedDB (<code class="font-mono bg-white px-1 rounded">StudyVaultLocalCache</code>) + localStorage metadata mirror</li>
           </ul>
         </div>
 
-        <div class="flex justify-end pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <button
+            type="button"
+            onclick="retryFirebaseConnection()"
+            class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition cursor-pointer"
+          >
+            Retry Firestore Sync
+          </button>
           <button
             type="button"
             onclick="closeStatusModal()"
@@ -665,9 +674,9 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast-banner" style="z-index: 10000;" class="fixed bottom-5 right-5 hidden items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-xs sm:text-sm font-medium max-w-sm">
+  <div id="toast-banner" style="z-index: 10000;" class="fixed bottom-5 right-5 hidden items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-xs sm:text-sm font-medium max-w-md">
     <span id="toast-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-    <span id="toast-message">Action completed</span>
+    <span id="toast-message" class="break-words">Action completed</span>
   </div>
 
   <!-- ===================================================================== -->
@@ -700,6 +709,7 @@
 
     const APP_ID = "orzvault";
     const COLLECTION_PATH = ["artifacts", APP_ID, "public", "data", "studyvault_resources"];
+    const LOCAL_META_STORAGE_KEY = "studyvault_cached_metadata_v2";
 
     // =======================================================================
     // 2. THREE STRICT FOLDERS & VALIDATION RULES (200 MB MAX LIMIT)
@@ -737,19 +747,19 @@
       good_questions: {
         id: "good_questions",
         heading: "3. Good Questions",
-        ruleBadge: "Photos + Files: JPG, PNG, WEBP, HEIC, PDF, DOC, DOCX, ZIP • Max 200 MB",
+        ruleBadge: "Photos + Files: JPG, PNG, WEBP, PDF, DOC, DOCX, ZIP • Max 200 MB",
         subtitle: "Tricky problems, handwritten solutions, screenshots, and problem sheets.",
         quickLabel: "Upload to Good Questions",
         emptyTitle: "No good questions shared yet",
-        emptyDesc: "Snap a photo of a tricky question (JPG, PNG, WEBP, HEIC) or upload a PDF/DOCX/ZIP problem sheet (up to 200 MB).",
+        emptyDesc: "Snap a photo of a tricky question (JPG, PNG, WEBP) or upload a PDF/DOCX/ZIP problem sheet (up to 200 MB).",
         allowImages: true,
-        allowedExts: ["jpg", "jpeg", "png", "webp", "heic", "pdf", "doc", "docx", "zip"],
-        acceptAttr: "image/jpeg,image/png,image/webp,image/heic,.jpg,.jpeg,.png,.webp,.heic,.pdf,.doc,.docx,.zip",
-        formatsText: "Accepted: Photos (JPG, PNG, WEBP, HEIC) & Files (PDF, DOC, DOCX, ZIP) — Max 200 MB"
+        allowedExts: ["jpg", "jpeg", "png", "webp", "pdf", "doc", "docx", "zip"],
+        acceptAttr: "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,.pdf,.doc,.docx,.zip",
+        formatsText: "Accepted: Photos (JPG, PNG, WEBP) & Files (PDF, DOC, DOCX, ZIP) — Max 200 MB"
       }
     };
 
-    const IMG_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "heic"];
+    const IMG_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
 
     // =======================================================================
     // 3. APPLICATION STATE
@@ -763,16 +773,21 @@
       selectedFile: null,
       cloudItems: [],
       localItems: [],
+      pendingFirestoreQueue: [],
       firebaseReady: false,
+      firebaseConnecting: false,
       userId: null,
       activeXhr: null
     };
 
+    let firebaseAppInstance = null;
     let db = null;
     let auth = null;
+    let unsubscribeSnapshot = null;
+    let retryTimer = null;
 
     // =======================================================================
-    // 4. MODAL ISOLATION & INDEXEDDB OFFLINE CACHE ('StudyVaultLocalCache')
+    // 4. MODAL ISOLATION & INDEXEDDB + LOCALSTORAGE CACHE
     // =======================================================================
     function setModalOpen(modalId, isOpen) {
       const el = document.getElementById(modalId);
@@ -802,6 +817,16 @@
     }
 
     async function saveToLocalDB(record) {
+      // Persist metadata snapshot in localStorage as well
+      try {
+        const existingMeta = JSON.parse(localStorage.getItem(LOCAL_META_STORAGE_KEY) || "[]");
+        const { blob, objectUrl, ...metaOnly } = record;
+        const nextMeta = [metaOnly, ...existingMeta.filter((m) => m.clientId !== record.clientId)].slice(0, 200);
+        localStorage.setItem(LOCAL_META_STORAGE_KEY, JSON.stringify(nextMeta));
+      } catch {
+        // Ignore localStorage quota warnings
+      }
+
       const idb = await openLocalDB();
       return new Promise((resolve, reject) => {
         const tx = idb.transaction(IDB_STORE, "readwrite");
@@ -813,6 +838,16 @@
 
     async function deleteFromLocalDB(clientId) {
       if (!clientId) return;
+      try {
+        const existingMeta = JSON.parse(localStorage.getItem(LOCAL_META_STORAGE_KEY) || "[]");
+        localStorage.setItem(
+          LOCAL_META_STORAGE_KEY,
+          JSON.stringify(existingMeta.filter((m) => m.clientId !== clientId))
+        );
+      } catch {
+        // Ignore
+      }
+
       try {
         const idb = await openLocalDB();
         return new Promise((resolve) => {
@@ -827,9 +862,16 @@
     }
 
     async function loadAllFromLocalDB() {
+      let metaList = [];
+      try {
+        metaList = JSON.parse(localStorage.getItem(LOCAL_META_STORAGE_KEY) || "[]");
+      } catch {
+        metaList = [];
+      }
+
       try {
         const idb = await openLocalDB();
-        return new Promise((resolve, reject) => {
+        const idbRows = await new Promise((resolve, reject) => {
           const tx = idb.transaction(IDB_STORE, "readonly");
           const req = tx.objectStore(IDB_STORE).getAll();
           req.onsuccess = () => {
@@ -843,14 +885,19 @@
           };
           req.onerror = () => reject(req.error);
         });
+
+        const byId = new Map();
+        metaList.forEach((m) => byId.set(m.clientId, m));
+        idbRows.forEach((r) => byId.set(r.clientId, { ...(byId.get(r.clientId) || {}), ...r }));
+        return Array.from(byId.values());
       } catch (err) {
-        console.warn("IndexedDB unavailable:", err);
-        return [];
+        console.warn("IndexedDB unavailable, using localStorage metadata:", err);
+        return metaList;
       }
     }
 
     // =======================================================================
-    // 5. FIREBASE AUTH & FIRESTORE REAL-TIME SYNC (3.5s SAFETY TIMEOUT)
+    // 5. FIREBASE AUTH & FIRESTORE REAL-TIME SYNC (20s TIMEOUT + AUTO-RETRY)
     // =======================================================================
     function setCloudStatusUI(mode, badgeLabel, detailMessage) {
       const statusBadge = document.getElementById("sync-status-badge");
@@ -867,11 +914,16 @@
         statusDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0";
         diagBadge.className = "font-mono text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold";
         diagBadge.textContent = "Shared Cloud Live (200 MB)";
+      } else if (mode === "connecting") {
+        statusBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100/70 transition cursor-pointer truncate";
+        statusDot.className = "w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse shrink-0";
+        diagBadge.className = "font-mono text-xs px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-semibold";
+        diagBadge.textContent = "Syncing Firestore...";
       } else {
         statusBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition cursor-pointer truncate";
         statusDot.className = "w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0";
         diagBadge.className = "font-mono text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold";
-        diagBadge.textContent = "Local Offline Mode";
+        diagBadge.textContent = "Retrying Firestore (B2 Ready)";
       }
     }
 
@@ -892,21 +944,51 @@
       ]).finally(() => clearTimeout(timer));
     }
 
+    async function flushPendingFirestoreQueue() {
+      if (!appState.firebaseReady || !db || !auth?.currentUser) return;
+      if (appState.pendingFirestoreQueue.length === 0) return;
+
+      const toSync = [...appState.pendingFirestoreQueue];
+      appState.pendingFirestoreQueue = [];
+
+      for (const payload of toSync) {
+        try {
+          const publicCol = collection(db, ...COLLECTION_PATH);
+          await addDoc(publicCol, {
+            ...payload,
+            uploaderUid: auth.currentUser.uid
+          });
+        } catch (err) {
+          console.warn("Failed flushing queued metadata to Firestore:", err);
+          appState.pendingFirestoreQueue.push(payload);
+        }
+      }
+    }
+
     async function initCloudBackend() {
-      const bootFallbackTimer = setTimeout(() => {
-        document.getElementById("loading-state").classList.add("hidden");
-        renderWorkspace();
-      }, 3500);
+      if (appState.firebaseConnecting) return;
+      appState.firebaseConnecting = true;
+      clearTimeout(retryTimer);
+
+      setCloudStatusUI(
+        "connecting",
+        "Syncing Cloud...",
+        "Connecting to Firebase Anonymous Auth (20s timeout) and Firestore real-time feed. Backblaze B2 uploads are ready immediately."
+      );
 
       try {
-        const app = initializeApp(EMBEDDED_FIREBASE_CONFIG);
-        auth = getAuth(app);
-        db = getFirestore(app);
+        if (!firebaseAppInstance) {
+          firebaseAppInstance = initializeApp(EMBEDDED_FIREBASE_CONFIG);
+          auth = getAuth(firebaseAppInstance);
+          db = getFirestore(firebaseAppInstance);
+        }
 
-        await withTimeout(signInAnonymously(auth), 3500, "Firebase Anonymous Auth");
+        // 20-second timeout for slower mobile connections
+        await withTimeout(signInAnonymously(auth), 20000, "Firebase Anonymous Auth");
 
         appState.userId = auth.currentUser?.uid || crypto.randomUUID();
         appState.firebaseReady = true;
+        appState.firebaseConnecting = false;
 
         setCloudStatusUI(
           "ok",
@@ -914,11 +996,17 @@
           "Connected to Firebase Firestore (artifacts/orzvault/public/data/studyvault_resources) and Backblaze B2 presigned uploads."
         );
 
+        // Sync any uploads completed while Firebase was still authenticating
+        await flushPendingFirestoreQueue();
+
+        if (unsubscribeSnapshot) {
+          unsubscribeSnapshot();
+        }
+
         const publicCol = collection(db, ...COLLECTION_PATH);
-        onSnapshot(
+        unsubscribeSnapshot = onSnapshot(
           publicCol,
           (snapshot) => {
-            clearTimeout(bootFallbackTimer);
             const docs = [];
             snapshot.forEach((docSnap) => {
               docs.push({ id: docSnap.id, ...docSnap.data() });
@@ -928,31 +1016,33 @@
             renderWorkspace();
           },
           (err) => {
-            clearTimeout(bootFallbackTimer);
             console.warn("Firestore snapshot error:", err);
             appState.firebaseReady = false;
             setCloudStatusUI(
-              "offline",
-              "Local Offline Mode",
-              `Firestore error (${err.code || err.message}). Running in local IndexedDB cache mode.`
+              "retrying",
+              "Retrying Cloud Sync...",
+              `Firestore listener error (${err.code || err.message}). Backblaze B2 uploads remain active; retrying in 8s.`
             );
-            document.getElementById("loading-state").classList.add("hidden");
-            renderWorkspace();
+            retryTimer = setTimeout(() => initCloudBackend(), 8000);
           }
         );
       } catch (err) {
-        clearTimeout(bootFallbackTimer);
-        console.warn("Firebase connection fallback:", err.message);
+        console.warn("Firebase connection slow/interrupted, scheduling background retry:", err.message);
         appState.firebaseReady = false;
+        appState.firebaseConnecting = false;
         setCloudStatusUI(
-          "offline",
-          "Local Offline Mode",
-          `Could not reach Firebase (${err.message}). Running in Local Offline Mode via IndexedDB.`
+          "retrying",
+          "Retrying Cloud Sync...",
+          `Firebase handshake delayed (${err.message}). Backblaze B2 uploads remain fully enabled; retrying Firestore automatically in 8s.`
         );
-        document.getElementById("loading-state").classList.add("hidden");
-        renderWorkspace();
+        retryTimer = setTimeout(() => initCloudBackend(), 8000);
       }
     }
+
+    window.retryFirebaseConnection = function () {
+      initCloudBackend();
+      showToast("Retrying Firebase Firestore connection...");
+    };
 
     window.openStatusModal = function () {
       setModalOpen("status-modal", true);
@@ -1083,12 +1173,20 @@
         const localMatch = localByClientId.get(cItem.clientId);
         return {
           ...cItem,
+          uploaderName: cItem.uploader || cItem.uploaderName || "Anonymous",
+          publicUrl: cItem.publicUrl || cItem.fileUrl || cItem.downloadUrl || "",
           isCloudDoc: true,
           localObjectUrl: localMatch?.objectUrl || null
         };
       });
 
-      const all = [...enrichedCloud, ...uniqueLocal];
+      const normalizedLocal = uniqueLocal.map((lItem) => ({
+        ...lItem,
+        uploaderName: lItem.uploader || lItem.uploaderName || "Anonymous",
+        publicUrl: lItem.publicUrl || lItem.fileUrl || ""
+      }));
+
+      const all = [...enrichedCloud, ...normalizedLocal];
 
       all.sort((a, b) => {
         if (appState.sortBy === "oldest") return (a.createdAt || 0) - (b.createdAt || 0);
@@ -1205,13 +1303,15 @@
       const safeUploader = escapeHTML(item.uploaderName || "Anonymous");
       const safeNote = escapeHTML(item.note || "");
       const safeSubject = escapeHTML(item.subject || "Full Syllabus");
-      const ext = escapeHTML((item.fileExt || "FILE").toUpperCase());
+      const ext = escapeHTML((item.fileExt || (item.fileName || "").split(".").pop() || "FILE").toUpperCase());
       const sizeStr = formatBytes(item.fileSize);
       const timeStr = formatTimeAgo(item.createdAt);
       const subjStyle = getSubjectBadgeStyle(item.subject);
-      const resolvedUrl = item.localObjectUrl || item.fileUrl || item.downloadUrl || "";
-      const hasFile = Boolean(resolvedUrl);
-      const isImage = Boolean(item.isImage);
+      const remoteUrl = item.publicUrl || item.fileUrl || "";
+      const previewUrl = item.localObjectUrl || remoteUrl;
+      const downloadUrl = remoteUrl || item.localObjectUrl || "";
+      const hasFile = Boolean(previewUrl);
+      const isImage = Boolean(item.isImage || (item.fileType || "").startsWith("image/") || IMG_EXTENSIONS.includes(ext.toLowerCase()));
       const encodedId = encodeURIComponent(item.id || item.clientId);
 
       const isOwner =
@@ -1219,14 +1319,14 @@
         (appState.userName && item.uploaderName && item.uploaderName.toLowerCase() === appState.userName.toLowerCase());
 
       const thumbnailBlock =
-        isImage && resolvedUrl
+        isImage && previewUrl
           ? `
           <div
             onclick="openPreviewById('${encodedId}')"
             class="relative h-44 w-full bg-slate-100 overflow-hidden border-b border-slate-200/80 cursor-zoom-in group"
           >
             <img
-              src="${escapeHTML(resolvedUrl)}"
+              src="${escapeHTML(previewUrl)}"
               alt="${safeTitle}"
               loading="lazy"
               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -1297,7 +1397,7 @@
               }
             </div>
 
-            <!-- Action Footer: Preview / Download + Owner Delete -->
+            <!-- Action Footer: Preview + Direct Download + Owner Delete -->
             <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
               ${
                 hasFile
@@ -1308,8 +1408,19 @@
                   class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
                 >
                   <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                  <span>Preview / Download</span>
+                  <span>Preview</span>
                 </button>
+                <a
+                  href="${escapeHTML(downloadUrl)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download="${escapeHTML(item.fileName || item.title)}"
+                  title="Direct Download"
+                  class="py-2 px-3 rounded-xl border border-slate-200 hover:border-indigo-300 bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span class="hidden sm:inline">Download</span>
+                </a>
               `
                   : `
                 <button
@@ -1317,7 +1428,7 @@
                   disabled
                   class="flex-1 py-2 px-3 rounded-xl bg-slate-100 text-slate-400 text-xs font-semibold flex items-center justify-center gap-1.5"
                 >
-                  <span>Local Only (Deploy /api/b2-sign)</span>
+                  <span>No File URL Attached</span>
                 </button>
               `
               }
@@ -1328,7 +1439,7 @@
                 <button
                   type="button"
                   onclick="deleteResourceById('${encodedId}')"
-                  title="Delete your upload"
+                  title="Delete resource"
                   class="p-2 rounded-xl border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition cursor-pointer"
                 >
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -1343,7 +1454,7 @@
     }
 
     // =======================================================================
-    // 8. UPLOAD MODAL, VALIDATION & BACKBLAZE B2 PRESIGNED PUT UPLOAD
+    // 8. UPLOAD MODAL, VALIDATION & DECOUPLED BACKBLAZE B2 PRESIGNED PUT
     // =======================================================================
     window.openUploadModal = function () {
       if (!appState.userName) {
@@ -1468,10 +1579,10 @@
     }
 
     /**
-     * Step 1: Request presigned PUT URL from /api/b2-sign
-     * Step 2: PUT raw File binary directly to Backblaze B2 with XHR progress tracking
+     * Step 1: POST /api/b2-sign with { fileName, folder, contentType } -> { uploadUrl, publicUrl, objectKey }
+     * Step 2: Direct XMLHttpRequest PUT of raw file blob to uploadUrl with Content-Type matching signed contentType
      */
-    async function uploadFileToBackblazeB2(file, onProgress) {
+    async function uploadFileToBackblazeB2(file, folder, onProgress) {
       const contentType = file.type || "application/octet-stream";
 
       let signResp;
@@ -1480,44 +1591,32 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            filename: file.name,
-            contentType,
-            size: file.size
+            fileName: file.name,
+            folder,
+            contentType
           })
         });
       } catch (networkErr) {
-        throw new Error("SIGNER_UNREACHABLE: Could not reach /api/b2-sign.");
+        throw new Error(`POST /api/b2-sign network error: ${networkErr.message || "Failed to fetch"}`);
       }
 
       if (!signResp.ok) {
         const errText = await signResp.text().catch(() => "");
-        if (signResp.status === 404) {
-          throw new Error("SIGNER_UNREACHABLE: /api/b2-sign route not found (404).");
-        }
-        throw new Error(`Signer error (${signResp.status}): ${errText.slice(0, 140)}`);
+        throw new Error(`POST /api/b2-sign failed (HTTP ${signResp.status}): ${errText || signResp.statusText}`);
       }
 
       const signData = await signResp.json();
-      const { uploadUrl, publicUrl, method = "PUT", headers = {} } = signData;
+      const { uploadUrl, publicUrl, objectKey } = signData;
 
       if (!uploadUrl || !publicUrl) {
-        throw new Error("Invalid presigned response from /api/b2-sign.");
+        throw new Error(`POST /api/b2-sign returned incomplete payload: ${JSON.stringify(signData)}`);
       }
 
       await new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
         appState.activeXhr = xhr;
-        xhr.open(method, uploadUrl, true);
-
-        // Apply signed headers from /api/b2-sign (such as Content-Type)
-        Object.entries(headers).forEach(([k, v]) => {
-          if (k.toLowerCase() !== "host" && k.toLowerCase() !== "content-length") {
-            xhr.setRequestHeader(k, v);
-          }
-        });
-        if (!headers["Content-Type"] && !headers["content-type"]) {
-          xhr.setRequestHeader("Content-Type", contentType);
-        }
+        xhr.open("PUT", uploadUrl, true);
+        xhr.setRequestHeader("Content-Type", contentType);
 
         xhr.upload.onprogress = (evt) => {
           if (evt.lengthComputable && typeof onProgress === "function") {
@@ -1527,16 +1626,23 @@
 
         xhr.onload = () => {
           appState.activeXhr = null;
-          if (xhr.status >= 200 && xhr.status < 300) {
+          if (xhr.status === 200 || xhr.status === 204 || (xhr.status >= 200 && xhr.status < 300)) {
             resolve();
           } else {
-            reject(new Error(`Backblaze B2 upload rejected (${xhr.status}): ${(xhr.responseText || "").slice(0, 120)}`));
+            const bodySnippet = (xhr.responseText || xhr.statusText || "No response body").trim();
+            reject(new Error(`Backblaze B2 PUT failed (HTTP ${xhr.status}): ${bodySnippet}`));
           }
         };
 
         xhr.onerror = () => {
           appState.activeXhr = null;
-          reject(new Error("Network/CORS error during direct PUT to Backblaze B2."));
+          const statusInfo = xhr.status ? `HTTP ${xhr.status}` : "HTTP 0 / CORS or Network Blocked";
+          const bodySnippet = (xhr.responseText || "").trim();
+          reject(
+            new Error(
+              `Backblaze B2 PUT error (${statusInfo})${bodySnippet ? `: ${bodySnippet}` : " — verify bucket CORS allows s3_put for origin"}`
+            )
+          );
         };
 
         xhr.onabort = () => {
@@ -1547,7 +1653,7 @@
         xhr.send(file);
       });
 
-      return publicUrl;
+      return { publicUrl, objectKey: objectKey || "" };
     }
 
     window.cancelActiveUpload = function () {
@@ -1608,40 +1714,14 @@
       const clientId = crypto.randomUUID();
       const createdAt = Date.now();
       const objectUrl = URL.createObjectURL(file);
+      const fileType = file.type || "application/octet-stream";
 
-      // 1. Cache blob locally in IndexedDB ('StudyVaultLocalCache') for instant offline previews
-      const localRecord = {
-        id: clientId,
-        clientId,
-        folder: folderId,
-        title,
-        subject,
-        note,
-        uploaderName: appState.userName,
-        uploaderUid: appState.userId || "local",
-        fileName: file.name,
-        fileSize: file.size,
-        fileType: file.type || "application/octet-stream",
-        fileExt: check.ext,
-        isImage: check.isImage,
-        createdAt,
-        blob: file,
-        objectUrl
-      };
-
+      // Step 1 & 2: Direct Presigned PUT to Backblaze B2 (NEVER blocked by Firebase Auth state)
+      let uploadResult;
       try {
-        await saveToLocalDB(localRecord);
-        appState.localItems.unshift(localRecord);
-      } catch (idbErr) {
-        console.warn("IndexedDB save warning:", idbErr);
-      }
-
-      // 2. Direct Presigned PUT to Backblaze B2
-      let publicFileUrl = "";
-      try {
-        publicFileUrl = await uploadFileToBackblazeB2(file, (loaded, total) => {
+        uploadResult = await uploadFileToBackblazeB2(file, folderId, (loaded, total) => {
           progLabel.textContent = "Uploading directly to Backblaze B2...";
-          const pct = Math.min(95, Math.max(4, Math.round((loaded / total) * 95)));
+          const pct = Math.min(96, Math.max(4, Math.round((loaded / total) * 96)));
           progBar.style.width = `${pct}%`;
           progPct.textContent = `${pct}%`;
           bytesStatus.textContent = `${formatBytes(loaded)} / ${formatBytes(total)}`;
@@ -1649,61 +1729,75 @@
       } catch (b2Err) {
         if (b2Err.message === "UPLOAD_CANCELLED") return;
 
-        console.warn("Backblaze B2 upload fallback:", b2Err.message);
+        console.error("Backblaze B2 upload error:", b2Err);
         resetUploadProgressUI();
-        closeUploadModal();
-        selectFolder(folderId);
-
-        if (b2Err.message.startsWith("SIGNER_UNREACHABLE")) {
-          showBackendAlert(
-            "Deploy api/b2-sign.js on Vercel for Cloud File Uploads",
-            "Your file was saved locally in IndexedDB on this browser, but /api/b2-sign is unreachable. Commit api/b2-sign.js to your GitHub repo on Vercel to enable 200 MB Backblaze B2 uploads across all devices."
-          );
-          showToast("Saved locally in IndexedDB. Deploy api/b2-sign.js on Vercel for cloud sharing.", true);
-        } else {
-          showBackendAlert("Backblaze B2 Upload Error", b2Err.message);
-          showToast(`Saved locally. Cloud upload error: ${b2Err.message}`, true);
-        }
+        showUploadError(b2Err.message);
+        showBackendAlert("Backblaze B2 Upload Failed", b2Err.message);
+        showToast(b2Err.message, true);
         return;
       }
 
       cancelBtn.classList.add("hidden");
 
-      // 3. Save metadata & publicUrl into Firestore
-      if (!appState.firebaseReady || !db) {
-        resetUploadProgressUI();
-        closeUploadModal();
-        selectFolder(folderId);
-        showToast(`Uploaded to B2 & cached locally (Firestore offline).`, true);
-        return;
-      }
+      const { publicUrl, objectKey } = uploadResult;
+
+      // Step 3a: Cache metadata & blob locally immediately so it renders right away
+      const metadataPayload = {
+        clientId,
+        title,
+        folder: folderId,
+        subject,
+        note,
+        uploader: appState.userName,
+        uploaderName: appState.userName,
+        uploaderUid: appState.userId || auth?.currentUser?.uid || "pending",
+        fileName: file.name,
+        fileSize: file.size,
+        fileType,
+        fileExt: check.ext,
+        isImage: check.isImage,
+        publicUrl,
+        objectKey,
+        createdAt
+      };
+
+      const localRecord = {
+        ...metadataPayload,
+        id: clientId,
+        blob: file,
+        objectUrl
+      };
 
       try {
-        if (!auth.currentUser) {
-          await signInAnonymously(auth);
+        await saveToLocalDB(localRecord);
+        appState.localItems = [localRecord, ...appState.localItems.filter((i) => i.clientId !== clientId)];
+        renderWorkspace();
+      } catch (idbErr) {
+        console.warn("Local cache warning:", idbErr);
+      }
+
+      // Step 3b: Save metadata record to Firebase Firestore
+      progBar.style.width = "98%";
+      progPct.textContent = "98%";
+      progLabel.textContent = "Saving metadata to Firestore...";
+
+      try {
+        if (!auth?.currentUser && auth) {
+          await withTimeout(signInAnonymously(auth), 10000, "Firestore Quick Auth");
+          appState.userId = auth.currentUser?.uid || appState.userId;
+          appState.firebaseReady = true;
         }
 
-        progBar.style.width = "98%";
-        progPct.textContent = "98%";
-        progLabel.textContent = "Publishing metadata to Firestore...";
-
-        const publicCol = collection(db, ...COLLECTION_PATH);
-        await addDoc(publicCol, {
-          clientId,
-          folder: folderId,
-          title,
-          subject,
-          note,
-          uploaderName: appState.userName,
-          uploaderUid: auth.currentUser.uid,
-          fileName: file.name,
-          fileSize: file.size,
-          fileType: file.type || "application/octet-stream",
-          fileExt: check.ext,
-          isImage: check.isImage,
-          fileUrl: publicFileUrl,
-          createdAt
-        });
+        if (db && auth?.currentUser) {
+          const publicCol = collection(db, ...COLLECTION_PATH);
+          await addDoc(publicCol, {
+            ...metadataPayload,
+            uploaderUid: auth.currentUser.uid
+          });
+        } else {
+          appState.pendingFirestoreQueue.push(metadataPayload);
+          initCloudBackend();
+        }
 
         progBar.style.width = "100%";
         progPct.textContent = "100%";
@@ -1713,13 +1807,16 @@
           closeUploadModal();
           selectFolder(folderId);
           showToast(`Published "${title}" (${formatBytes(file.size)}) to ${FOLDER_CONFIG[folderId].heading}!`);
-        }, 200);
+        }, 180);
       } catch (firestoreErr) {
-        console.error("Firestore publish error:", firestoreErr);
+        console.warn("Firestore sync delayed, queued for background flush:", firestoreErr);
+        appState.pendingFirestoreQueue.push(metadataPayload);
+        initCloudBackend();
+
         resetUploadProgressUI();
         closeUploadModal();
         selectFolder(folderId);
-        showToast(`File uploaded to B2, but Firestore sync failed (${firestoreErr.message}).`, true);
+        showToast(`Uploaded to Backblaze B2! Syncing metadata to Firestore in background...`);
       }
     });
 
@@ -1735,9 +1832,9 @@
       const item = findItemByEncodedId(encodedId);
       if (!item) return;
 
+      const remoteUrl = item.publicUrl || item.fileUrl || item.downloadUrl || "";
       const localUrl = item.localObjectUrl || "";
-      const remoteUrl = item.fileUrl || item.downloadUrl || "";
-      const previewUrl = localUrl || remoteUrl;
+      const previewUrl = remoteUrl || localUrl;
       const downloadHref = remoteUrl || localUrl;
 
       if (!previewUrl) {
@@ -1754,9 +1851,10 @@
       dlLink.href = downloadHref;
       dlLink.setAttribute("download", item.fileName || `${item.title}.${item.fileExt || "pdf"}`);
 
-      const ext = (item.fileExt || "").toLowerCase();
+      const ext = (item.fileExt || (item.fileName || "").split(".").pop() || "").toLowerCase();
+      const isImage = Boolean(item.isImage || (item.fileType || "").startsWith("image/") || IMG_EXTENSIONS.includes(ext));
 
-      if (item.isImage) {
+      if (isImage) {
         body.innerHTML = `
           <img
             src="${escapeHTML(previewUrl)}"
@@ -1786,7 +1884,7 @@
             </div>
             <h4 class="text-base font-bold text-slate-900">${escapeHTML(item.fileName || item.title)}</h4>
             <p class="text-xs text-slate-500">
-              In-browser preview is available for PDFs and images. Click <strong>Download</strong> above to open this ${escapeHTML(ext.toUpperCase())} archive/document (${formatBytes(item.fileSize)}).
+              In-browser preview is available for PDFs and images. Click <strong>Download</strong> above to open this ${escapeHTML(ext.toUpperCase())} file (${formatBytes(item.fileSize)}).
             </p>
           </div>
         `;
@@ -1804,13 +1902,11 @@
       const item = findItemByEncodedId(encodedId);
       if (!item) return;
 
-      // Remove from local IndexedDB state
       if (item.clientId) {
         await deleteFromLocalDB(item.clientId);
         appState.localItems = appState.localItems.filter((i) => i.clientId !== item.clientId);
       }
 
-      // Remove from Firestore if synced
       if (item.isCloudDoc && item.id && db && appState.firebaseReady) {
         try {
           await deleteDoc(doc(db, ...COLLECTION_PATH, item.id));
@@ -1821,7 +1917,7 @@
         }
       } else {
         renderWorkspace();
-        showToast(`Removed "${item.title}" from local cache.`);
+        showToast(`Removed "${item.title}".`);
       }
     };
 
@@ -1844,19 +1940,19 @@
       toastTimer = setTimeout(() => {
         banner.classList.add("hidden");
         banner.classList.remove("flex");
-      }, 3600);
+      }, isError ? 6500 : 3800);
     }
 
     window.addEventListener("DOMContentLoaded", async () => {
       if (window.lucide) window.lucide.createIcons();
       initUserIdentity();
 
-      // Load local IndexedDB cache immediately so UI is instant
+      // Load local IndexedDB + localStorage cache immediately so UI renders instantly
       appState.localItems = await loadAllFromLocalDB();
       document.getElementById("loading-state").classList.add("hidden");
       renderWorkspace();
 
-      // Connect Firebase Firestore real-time backend
+      // Connect Firebase Firestore real-time backend (20s timeout + background retry)
       initCloudBackend();
 
       // Search bar
