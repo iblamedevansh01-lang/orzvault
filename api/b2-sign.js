@@ -30,77 +30,59 @@ function encodeS3Path(key) {
     .join('/');
 }
 
-async function ensureBucketCors() {
+async function ensureNativeB2S3Cors() {
   if (corsConfigured) return;
   try {
-    const corsXml = [
-      '<CORSConfiguration xmlns="[http://s3.amazonaws.com/doc/2006-03-01/](http://s3.amazonaws.com/doc/2006-03-01/)">',
-      '  <CORSRule>',
-      '    <AllowedOrigin>*</AllowedOrigin>',
-      '    <AllowedMethod>GET</AllowedMethod>',
-      '    <AllowedMethod>PUT</AllowedMethod>',
-      '    <AllowedMethod>POST</AllowedMethod>',
-      '    <AllowedMethod>HEAD</AllowedMethod>',
-      '    <AllowedHeader>*</AllowedHeader>',
-      '    <ExposeHeader>ETag</ExposeHeader>',
-      '    <MaxAgeSeconds>3600</MaxAgeSeconds>',
-      '  </CORSRule>',
-      '</CORSConfiguration>',
-    ].join('\n');
+    const basicAuth = Buffer.from(`${B2_KEY_ID}:${B2_APP_KEY}`).toString('base64');
+    const authRes = await fetch('https://api.backblazeb2.com/b2api/v2/b2_authorize_account', {
+      method: 'GET',
+      headers: { Authorization: `Basic ${basicAuth}` },
+    });
+    if (!authRes.ok) return;
+    const authData = await authRes.json();
 
-    const now = new Date();
-    const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
-    const dateStamp = amzDate.slice(0, 8);
-    const host = `${B2_BUCKET}.${B2_ENDPOINT}`;
-    const payloadHash = sha256Hex(corsXml);
-    const contentMd5 = crypto.createHash('md5').update(corsXml, 'utf8').digest('base64');
-
-    const canonicalHeaders =
-      `content-md5:${contentMd5}\n` +
-      `host:${host}\n` +
-      `x-amz-content-sha256:${payloadHash}\n` +
-      `x-amz-date:${amzDate}\n`;
-    const signedHeaders = 'content-md5;host;x-amz-content-sha256;x-amz-date';
-
-    const canonicalRequest = [
-      'PUT',
-      '/',
-      'cors=',
-      canonicalHeaders,
-      signedHeaders,
-      payloadHash,
-    ].join('\n');
-
-    const credentialScope = `${dateStamp}/${B2_REGION}/s3/aws4_request`;
-    const stringToSign = [
-      'AWS4-HMAC-SHA256',
-      amzDate,
-      credentialScope,
-      sha256Hex(canonicalRequest),
-    ].join('\n');
-
-    const signingKey = getSignatureKey(B2_APP_KEY, dateStamp, B2_REGION, 's3');
-    const signature = crypto.createHmac('sha256', signingKey).update(stringToSign, 'utf8').digest('hex');
-    const authorization = `AWS4-HMAC-SHA256 Credential=${B2_KEY_ID}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
-
-    const resp = await fetch(`https://${host}/?cors=`, {
-      method: 'PUT',
+    const listRes = await fetch(`${authData.apiUrl}/b2api/v2/b2_list_buckets`, {
+      method: 'POST',
       headers: {
-        'Content-Type': 'application/xml',
-        'Content-MD5': contentMd5,
-        'x-amz-content-sha256': payloadHash,
-        'x-amz-date': amzDate,
-        Authorization: authorization,
+        Authorization: authData.authorizationToken,
+        'Content-Type': 'application/json',
       },
-      body: corsXml,
+      body: JSON.stringify({
+        accountId: authData.accountId,
+        bucketName: B2_BUCKET,
+      }),
+    });
+    if (!listRes.ok) return;
+    const listData = await listRes.json();
+    const bucket = (listData.buckets || []).find((b) => b.bucketName === B2_BUCKET);
+    if (!bucket) return;
+
+    const updateRes = await fetch(`${authData.apiUrl}/b2api/v2/b2_update_bucket`, {
+      method: 'POST',
+      headers: {
+        Authorization: authData.authorizationToken,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        accountId: authData.accountId,
+        bucketId: bucket.bucketId,
+        corsRules: [
+          {
+            corsRuleName: 'allowVercelS3AndNative',
+            allowedOrigins: ['*'],
+            allowedOperations: ['s3_put', 's3_get', 's3_head', 'b2_upload_file', 'b2_download_file_by_name'],
+            allowedHeaders: ['*'],
+            exposeHeaders: ['ETag', 'x-bz-content-sha1'],
+            maxAgeSeconds: 3600,
+          },
+        ],
+      }),
     });
 
-    if (resp.ok) {
+    if (updateRes.ok) {
       corsConfigured = true;
     }
-  } catch (_) {
-    // Non-fatal if bucket CORS was already set manually
-  }
+  } catch (_) {}
 }
 
 module.exports = async function handler(req, res) {
@@ -117,7 +99,7 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    await ensureBucketCors();
+    await ensureNativeB2S3Cors();
 
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
     const rawName = String(body.fileName || 'resource.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -167,7 +149,7 @@ module.exports = async function handler(req, res) {
     const signature = crypto.createHmac('sha256', signingKey).update(stringToSign, 'utf8').digest('hex');
 
     const uploadUrl = `https://${host}/${encodedKey}?${queryParams}&X-Amz-Signature=${signature}`;
-    const publicUrl = `https://${host}/${encodedKey}`;
+    const publicUrl = `https://f005.backblazeb2.com/file/${B2_BUCKET}/${encodedKey}`;
 
     return res.status(200).json({
       uploadUrl,
