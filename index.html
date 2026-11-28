@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StudyVault — Shared JEE &amp; Coaching Resource Archive</title>
+  <title>StudyVault — Shared JEE &amp; Competitive Exam Resource Repository</title>
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -50,7 +50,7 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
-    /* Strict modal pointer-event & visibility isolation so closed overlays never block clicks */
+    /* Strict modal visibility & pointer-event isolation */
     .modal-overlay {
       display: none !important;
       pointer-events: none !important;
@@ -75,7 +75,7 @@
         </div>
         <h2 id="name-gate-title" class="text-xl font-bold tracking-tight">Welcome to StudyVault</h2>
         <p id="name-gate-subtitle" class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
-          Enter your name to access the shared JEE &amp; coaching archive. Your name will be displayed in a corner badge on everything you upload.
+          Enter your name to access the shared JEE &amp; competitive exam repository. Your name will appear as a tag on everything you upload.
         </p>
       </div>
 
@@ -110,7 +110,7 @@
             type="submit"
             class="w-full sm:w-auto flex-1 sm:flex-initial px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
           >
-            <span>Enter Study Vault</span>
+            <span>Enter StudyVault</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
         </div>
@@ -123,7 +123,7 @@
   <!-- ===================================================================== -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <!-- Brand + Real-Time Sync Status -->
+      <!-- Brand + Real-Time Sync Status Pill -->
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-xs shrink-0">
           <i data-lucide="folder-archive" class="w-5 h-5 text-indigo-400"></i>
@@ -136,8 +136,8 @@
             <button
               id="sync-status-badge"
               type="button"
-              onclick="openCloudDiagModal()"
-              title="Click to view Cloud Sync &amp; Firestore Rules"
+              onclick="openStatusModal()"
+              title="Click to inspect Cloud Sync &amp; Backblaze B2 status"
               class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100/70 transition cursor-pointer truncate"
             >
               <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
@@ -145,12 +145,12 @@
             </button>
           </div>
           <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">
-            Shared JEE &amp; Coaching Resource Repository (Up to 200 MB / File)
+            JEE &amp; Competitive Exam Resource Repository • Backblaze B2 (200 MB / File)
           </p>
         </div>
       </div>
 
-      <!-- Right Actions: Upload + User Profile Corner Badge -->
+      <!-- Right Actions: Upload + Signed-in Badge -->
       <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
         <button
           type="button"
@@ -161,11 +161,11 @@
           <span>Upload</span>
         </button>
 
-        <!-- Persistent User Corner Profile Pill -->
+        <!-- Persistent User Profile Badge -->
         <button
           type="button"
           onclick="openNameModal(true)"
-          title="Click to edit or switch your display name"
+          title="Click to edit your display name"
           class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200/90 text-left transition cursor-pointer"
         >
           <div id="header-user-avatar" class="w-7 h-7 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold flex items-center justify-center uppercase">
@@ -173,7 +173,7 @@
           </div>
           <div class="hidden md:block leading-tight">
             <div class="text-[10px] font-medium text-slate-400">Signed in as</div>
-            <div id="header-user-name" class="text-xs font-bold text-slate-800 max-w-[125px] truncate">
+            <div id="header-user-name" class="text-xs font-bold text-slate-800 max-w-[130px] truncate">
               Student
             </div>
           </div>
@@ -184,11 +184,11 @@
   </header>
 
   <!-- ===================================================================== -->
-  <!-- 3. MAIN WORKSPACE (FOLDER TABS + SEARCH + RESOURCE GRID)              -->
+  <!-- 3. MAIN WORKSPACE (3 STRICT FOLDERS + FILTERS + RESOURCE GRID)        -->
   <!-- ===================================================================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
-    <!-- Three Dedicated Folder Navigation Cards -->
+    <!-- Three Strict Folders -->
     <section aria-label="Study Folders" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
       <!-- Folder 1: Test Papers -->
       <button
@@ -254,16 +254,42 @@
       </button>
     </section>
 
+    <!-- Actionable Banner if /api/b2-sign or Firestore needs setup -->
+    <section id="backend-alert-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-300/90 p-4 sm:p-5 shadow-xs">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="backend-alert-title" class="text-sm font-bold text-amber-950">
+              Vercel Signer Endpoint Notice
+            </h3>
+            <p id="backend-alert-desc" class="text-xs text-amber-800 mt-0.5 leading-relaxed">
+              Deploy <code class="font-mono bg-amber-100 px-1 py-0.5 rounded">api/b2-sign.js</code> in your GitHub repository on Vercel so 200 MB uploads transfer directly to Backblaze B2.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="openStatusModal()"
+          class="self-start sm:self-center shrink-0 px-3.5 py-2 rounded-xl bg-amber-900 hover:bg-amber-950 text-white text-xs font-semibold transition cursor-pointer"
+        >
+          View Setup Details
+        </button>
+      </div>
+    </section>
+
     <!-- Search & Subject Filter Toolbar -->
     <section class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-2xs flex flex-col gap-3">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <!-- Search Input -->
+        <!-- Live Search Input -->
         <div class="relative flex-1 max-w-md">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
           <input
             id="search-input"
             type="text"
-            placeholder="Search by title, note, or uploader name..."
+            placeholder="Search by title, notes, or uploader name..."
             class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition"
           />
         </div>
@@ -278,6 +304,7 @@
             <option value="newest">Newest First</option>
             <option value="oldest">Oldest First</option>
             <option value="largest">Largest Size</option>
+            <option value="title_az">Title A-Z</option>
           </select>
         </div>
       </div>
@@ -308,43 +335,17 @@
       </div>
     </section>
 
-    <!-- Actionable Firestore Warning Banner (Shown only if Firestore rules/auth need enabling) -->
-    <section id="cloud-warning-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-300/90 p-4 sm:p-5 shadow-xs">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-start gap-3">
-          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
-            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 id="cloud-warning-title" class="text-sm font-bold text-amber-950">
-              Firestore Sync Setup Required
-            </h3>
-            <p id="cloud-warning-desc" class="text-xs text-amber-800 mt-0.5 leading-relaxed">
-              Enable Anonymous Sign-In and publish Firestore Rules in your Firebase Console so uploads sync across all devices.
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onclick="openCloudDiagModal()"
-          class="self-start sm:self-center shrink-0 px-3.5 py-2 rounded-xl bg-amber-900 hover:bg-amber-950 text-white text-xs font-semibold transition cursor-pointer"
-        >
-          View Firestore Rules
-        </button>
-      </div>
-    </section>
-
-    <!-- Active Folder Banner & Grid Header -->
+    <!-- Active Folder Banner -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       <div>
         <h3 id="active-folder-heading" class="text-lg font-bold text-slate-900 flex items-center gap-2">
           <span>1. Test Papers</span>
           <span class="text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-md bg-slate-200/70 text-slate-700">
-            Files Only (Max 200 MB)
+            Files Only (PDF, DOC, DOCX, ZIP • Max 200 MB)
           </span>
         </h3>
         <p id="active-folder-sub" class="text-xs text-slate-500 mt-0.5">
-          Coaching test papers, full syllabus mocks, and answer keys shared by students.
+          Coaching mocks, AITS papers, and PYQ sets shared across students.
         </p>
       </div>
 
@@ -358,7 +359,7 @@
       </button>
     </div>
 
-    <!-- Loading Skeleton State (Auto-dismissed immediately on IndexedDB load or 3.5s timeout) -->
+    <!-- Loading Skeleton State (Dismissed immediately on IndexedDB load or 3.5s timeout) -->
     <div id="loading-state" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
       <div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3 animate-pulse">
         <div class="h-4 bg-slate-200 rounded w-1/3"></div>
@@ -389,7 +390,7 @@
         No test papers uploaded yet
       </h4>
       <p id="empty-state-desc" class="text-xs sm:text-sm text-slate-500 mt-1.5 max-w-md mx-auto leading-relaxed">
-        Share a coaching mock test paper, AITS PDF, or past paper file (up to 200 MB) so others can practice and download.
+        Share coaching mocks, AITS papers, or PYQs (PDF, DOC, DOCX, ZIP up to 200 MB) so classmates can preview and download.
       </p>
       <button
         type="button"
@@ -403,22 +404,21 @@
 
     <!-- Resource Cards Grid -->
     <div id="resources-grid" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-      <!-- Cards injected dynamically -->
+      <!-- Resource cards injected dynamically -->
     </div>
 
   </main>
 
   <!-- ===================================================================== -->
-  <!-- 4. UPLOAD MODAL                                                       -->
+  <!-- 4. UPLOAD MODAL (DIRECT PRESIGNED PUT TO BACKBLAZE B2)                -->
   <!-- ===================================================================== -->
   <div id="upload-modal" style="z-index: 9990;" class="modal-overlay fixed inset-0 items-center justify-center bg-slate-900/65 backdrop-blur-xs p-4 overflow-y-auto">
     <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
-      <!-- Modal Header -->
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold">Upload Study Resource</h3>
+          <h3 class="text-base font-bold">Upload Academic Resource</h3>
           <p class="text-xs text-slate-300 mt-0.5">
-            Uploading as <span id="upload-modal-username" class="font-semibold text-indigo-300">Student</span>
+            Uploading as <span id="upload-modal-username" class="font-semibold text-indigo-300">Student</span> • Max 200 MB
           </p>
         </div>
         <button type="button" onclick="closeUploadModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
@@ -436,16 +436,16 @@
             id="upload-folder-select"
             class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
           >
-            <option value="test_papers">1. Test Papers (Files Only: PDF, DOC, DOCX, PPT, PPTX, TXT, ZIP, RAR, 7Z)</option>
-            <option value="books">2. Books (Files Only: PDF, EPUB, DJVU, DOC, DOCX, ZIP, RAR, 7Z)</option>
-            <option value="good_questions">3. Good Questions (Photos + Files: PNG, JPG, WEBP, GIF, PDF, DOC, DOCX, ZIP)</option>
+            <option value="test_papers">1. Test Papers (Files Only: PDF, DOC, DOCX, ZIP)</option>
+            <option value="books">2. Books (Files Only: PDF, EPUB, DOC, DOCX, ZIP)</option>
+            <option value="good_questions">3. Good Questions (Photos + Files: JPG, PNG, WEBP, HEIC, PDF, DOC, DOCX, ZIP)</option>
           </select>
         </div>
 
         <!-- File Dropzone -->
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-            Select File <span id="upload-allowed-hint" class="normal-case font-normal text-indigo-600">(Document Files Only)</span>
+            Select File <span id="upload-allowed-hint" class="normal-case font-normal text-indigo-600">(Files Only)</span>
           </label>
           <div
             id="file-dropzone"
@@ -459,7 +459,7 @@
               </div>
               <p class="text-sm font-semibold text-slate-800">Click to browse or drag &amp; drop a file</p>
               <p id="dropzone-formats-text" class="text-xs text-slate-500">
-                Accepted: PDF, DOC, DOCX, PPT, PPTX, TXT, ZIP, RAR, 7Z (Max 200 MB)
+                Accepted: PDF, DOC, DOCX, ZIP (Max 200 MB)
               </p>
             </div>
 
@@ -496,7 +496,7 @@
               id="upload-title-input"
               type="text"
               required
-              maxlength="90"
+              maxlength="100"
               placeholder="e.g., Allen Score Test 04 Paper + Sol"
               class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             />
@@ -528,16 +528,16 @@
           <textarea
             id="upload-note-input"
             rows="2"
-            maxlength="220"
+            maxlength="240"
             placeholder="e.g., Rotational dynamics tricky question from coaching sheet, or complete PDF with answer key..."
             class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 resize-none"
           ></textarea>
         </div>
 
-        <!-- Live XHR Upload Progress & Cancel Button -->
+        <!-- Live XHR Upload Progress Bar & Cancel Button -->
         <div id="upload-progress-wrap" class="hidden space-y-2 bg-indigo-50/70 border border-indigo-100 p-3.5 rounded-xl">
           <div class="flex items-center justify-between text-xs font-semibold text-indigo-900">
-            <span id="upload-progress-label">Uploading to permanent cloud storage...</span>
+            <span id="upload-progress-label">Uploading to Backblaze B2...</span>
             <span id="upload-progress-pct" class="font-mono tabular-nums">0%</span>
           </div>
           <div class="w-full h-2.5 bg-indigo-200/70 rounded-full overflow-hidden">
@@ -578,16 +578,18 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 5. CLOUD SYNC & FIRESTORE RULES DIAGNOSTICS MODAL                     -->
+  <!-- 5. CLOUD STATUS & BACKBLAZE B2 DIAGNOSTICS MODAL                      -->
   <!-- ===================================================================== -->
-  <div id="cloud-diag-modal" style="z-index: 9995;" class="modal-overlay fixed inset-0 items-center justify-center bg-slate-900/70 backdrop-blur-xs p-4 overflow-y-auto">
+  <div id="status-modal" style="z-index: 9995;" class="modal-overlay fixed inset-0 items-center justify-center bg-slate-900/70 backdrop-blur-xs p-4 overflow-y-auto">
     <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold">Cloud Sync &amp; Storage Diagnostics</h3>
-          <p class="text-xs text-slate-300 mt-0.5">Firebase Project: <span class="font-mono text-indigo-300">orzvault</span> • Max 200 MB / File</p>
+          <h3 class="text-base font-bold">Cloud Sync &amp; Storage Status</h3>
+          <p class="text-xs text-slate-300 mt-0.5">
+            Firestore: <span class="font-mono text-indigo-300">orzvault</span> • Object Storage: <span class="font-mono text-indigo-300">Backblaze B2</span>
+          </p>
         </div>
-        <button type="button" onclick="closeCloudDiagModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+        <button type="button" onclick="closeStatusModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -595,47 +597,30 @@
       <div class="p-6 space-y-4 text-xs sm:text-sm text-slate-700">
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-900">Real-Time Sync Status</span>
-            <span id="diag-badge" class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Connected</span>
+            <span class="font-bold text-slate-900">Connection State</span>
+            <span id="diag-badge" class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Shared Cloud Live</span>
           </div>
           <p id="diag-detail-text" class="text-xs text-slate-600 leading-relaxed">
-            Connected to Firestore (orzvault) and permanent 200 MB cloud file hosting.
+            Connected to Firebase Firestore (artifacts/orzvault/public/data/studyvault_resources) and Backblaze B2 presigned uploads (/api/b2-sign).
           </p>
         </div>
 
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Required Firestore Rules (Free Spark Plan — No Card Needed)
-            </span>
-            <button
-              type="button"
-              onclick="copyFirestoreRules()"
-              class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg transition cursor-pointer"
-            >
-              Copy Rules
-            </button>
-          </div>
-          <pre id="firestore-rules-code" class="bg-slate-900 text-slate-100 font-mono text-[11px] p-3.5 rounded-xl overflow-x-auto leading-relaxed">rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /artifacts/{appId}/public/data/{document=**} {
-      allow read, write: if request.auth != null;
-    }
-  }
-}</pre>
-          <p class="text-[11px] text-slate-500">
-            In Firebase Console &rarr; <strong>Cloud Firestore</strong> &rarr; <strong>Rules</strong>, paste and publish these rules, and make sure <strong>Authentication &rarr; Anonymous</strong> is enabled.
-          </p>
+        <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200/80 space-y-1.5">
+          <div class="font-bold text-indigo-950 text-xs uppercase tracking-wider">Architecture Checklist</div>
+          <ul class="text-xs text-indigo-900 space-y-1 list-disc pl-4">
+            <li><strong>Metadata Sync:</strong> Firebase Firestore collection <code class="font-mono bg-white px-1 rounded">artifacts/orzvault/public/data/studyvault_resources</code></li>
+            <li><strong>File Upload Signer:</strong> Vercel Serverless Function <code class="font-mono bg-white px-1 rounded">/api/b2-sign</code> &rarr; Direct <code class="font-mono bg-white px-1 rounded">PUT</code> to Backblaze B2 (up to 200 MB/file)</li>
+            <li><strong>Offline Fallback:</strong> IndexedDB (<code class="font-mono bg-white px-1 rounded">StudyVaultLocalCache</code>) stores local blobs automatically</li>
+          </ul>
         </div>
 
         <div class="flex justify-end pt-2 border-t border-slate-100">
           <button
             type="button"
-            onclick="closeCloudDiagModal()"
+            onclick="closeStatusModal()"
             class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer"
           >
-            Done
+            Close
           </button>
         </div>
       </div>
@@ -643,24 +628,27 @@ service cloud.firestore {
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 6. PREVIEW MODAL (IMAGE ZOOM & PDF VIEWER)                            -->
+  <!-- 6. IN-APP FILE PREVIEW MODAL (PDF VIEWER & IMAGE ZOOM)                -->
   <!-- ===================================================================== -->
   <div id="preview-modal" style="z-index: 9992;" class="modal-overlay fixed inset-0 items-center justify-center bg-slate-900/75 backdrop-blur-xs p-4">
-    <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
       <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3">
         <div class="min-w-0">
           <h3 id="preview-modal-title" class="text-sm sm:text-base font-bold truncate">Resource Preview</h3>
           <p id="preview-modal-meta" class="text-xs text-slate-300 truncate mt-0.5">Uploaded by Student</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button
-            id="preview-modal-download-btn"
-            type="button"
+          <a
+            id="preview-modal-download-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            download
             class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
           >
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
             <span>Download</span>
-          </button>
+          </a>
           <button
             type="button"
             onclick="closePreviewModal()"
@@ -671,7 +659,7 @@ service cloud.firestore {
         </div>
       </div>
       <div id="preview-modal-body" class="p-4 bg-slate-100 flex-1 flex items-center justify-center overflow-auto">
-        <!-- Image or PDF iframe injected here -->
+        <!-- Image or PDF iframe/object injected dynamically -->
       </div>
     </div>
   </div>
@@ -683,20 +671,22 @@ service cloud.firestore {
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 7. APPLICATION SCRIPT (FIREBASE v10 + 200MB CLOUD UPLOAD + INDEXEDDB) -->
+  <!-- 7. APPLICATION SCRIPT (FIREBASE v11.6.1 + BACKBLAZE B2 + INDEXEDDB)   -->
   <!-- ===================================================================== -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
       collection,
       addDoc,
+      deleteDoc,
+      doc,
       onSnapshot
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =======================================================================
-    // EMBEDDED FIREBASE CONFIGURATION (orzvault)
+    // 1. PRE-CONFIGURED FIREBASE PROJECT (orzvault)
     // =======================================================================
     const EMBEDDED_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDuBBQefvttcTTPpMfhrq1H2DgadRyL7B8",
@@ -708,69 +698,68 @@ service cloud.firestore {
       measurementId: "G-BF4WPW3W7X"
     };
 
-    const COLLECTION_PATH = ['artifacts', 'orzvault', 'public', 'data', 'resources'];
+    const APP_ID = "orzvault";
+    const COLLECTION_PATH = ["artifacts", APP_ID, "public", "data", "studyvault_resources"];
 
-    // -----------------------------------------------------------------------
-    // A. FOLDER DEFINITIONS & STRICT VALIDATION RULES (200 MB MAX LIMIT)
-    // -----------------------------------------------------------------------
+    // =======================================================================
+    // 2. THREE STRICT FOLDERS & VALIDATION RULES (200 MB MAX LIMIT)
+    // =======================================================================
     const MAX_FILE_SIZE_MB = 200;
     const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024; // 200 MB
-    const PROXY_THRESHOLD_BYTES = 4.2 * 1024 * 1024; // <= 4.2 MB tries /api/upload proxy first
-    const INLINE_FIRESTORE_LIMIT_BYTES = 700 * 1024; // <= 700 KB compact fallback
 
     const FOLDER_CONFIG = {
       test_papers: {
-        id: 'test_papers',
-        heading: '1. Test Papers',
-        ruleBadge: 'Files Only (Max 200 MB)',
-        subtitle: 'Coaching test papers, full syllabus mocks, and answer keys shared by students.',
-        quickLabel: 'Upload to Test Papers',
-        emptyTitle: 'No test papers uploaded yet',
-        emptyDesc: 'Share a coaching mock test paper, AITS PDF, or past paper file (up to 200 MB) so others can practice and download.',
+        id: "test_papers",
+        heading: "1. Test Papers",
+        ruleBadge: "Files Only: PDF, DOC, DOCX, ZIP • Max 200 MB",
+        subtitle: "Coaching mocks, AITS papers, and PYQ sets shared across students.",
+        quickLabel: "Upload to Test Papers",
+        emptyTitle: "No test papers uploaded yet",
+        emptyDesc: "Share coaching mocks, AITS papers, or PYQs (PDF, DOC, DOCX, ZIP up to 200 MB) so classmates can preview and download.",
         allowImages: false,
-        allowedExts: ['pdf', 'doc', 'docx', 'zip', 'rar', '7z', 'txt', 'ppt', 'pptx'],
-        acceptAttr: '.pdf,.doc,.docx,.zip,.rar,.7z,.txt,.ppt,.pptx',
-        formatsText: 'Accepted: PDF, DOC, DOCX, PPT, PPTX, TXT, ZIP, RAR, 7Z (Max 200 MB)'
+        allowedExts: ["pdf", "doc", "docx", "zip"],
+        acceptAttr: ".pdf,.doc,.docx,.zip",
+        formatsText: "Accepted: PDF, DOC, DOCX, ZIP (Max 200 MB)"
       },
       books: {
-        id: 'books',
-        heading: '2. Books',
-        ruleBadge: 'Files Only (Max 200 MB)',
-        subtitle: 'Reference books, coaching modules, formula handbooks, and chapter DPPs.',
-        quickLabel: 'Upload to Books',
-        emptyTitle: 'No books or modules uploaded yet',
-        emptyDesc: 'Upload standard JEE reference books, coaching sheets, or revision handbooks in file format (up to 200 MB).',
+        id: "books",
+        heading: "2. Books",
+        ruleBadge: "Files Only: PDF, EPUB, DOC, DOCX, ZIP • Max 200 MB",
+        subtitle: "Reference books, coaching modules, formula handbooks, and chapter DPPs.",
+        quickLabel: "Upload to Books",
+        emptyTitle: "No books or modules uploaded yet",
+        emptyDesc: "Upload JEE reference books, modules, or DPPs (PDF, EPUB, DOC, DOCX, ZIP up to 200 MB).",
         allowImages: false,
-        allowedExts: ['pdf', 'epub', 'doc', 'docx', 'zip', 'rar', '7z', 'djvu'],
-        acceptAttr: '.pdf,.epub,.doc,.docx,.zip,.rar,.7z,.djvu',
-        formatsText: 'Accepted: PDF, EPUB, DJVU, DOC, DOCX, ZIP, RAR, 7Z (Max 200 MB)'
+        allowedExts: ["pdf", "epub", "doc", "docx", "zip"],
+        acceptAttr: ".pdf,.epub,.doc,.docx,.zip",
+        formatsText: "Accepted: PDF, EPUB, DOC, DOCX, ZIP (Max 200 MB)"
       },
       good_questions: {
-        id: 'good_questions',
-        heading: '3. Good Questions',
-        ruleBadge: 'Photos + Files (Max 200 MB)',
-        subtitle: 'Challenging questions, handwritten solutions, screenshots, and problem sheets.',
-        quickLabel: 'Upload to Good Questions',
-        emptyTitle: 'No good questions shared yet',
-        emptyDesc: 'Snap a photo of a tricky question or upload a problem PDF/document (up to 200 MB) for everyone to solve.',
+        id: "good_questions",
+        heading: "3. Good Questions",
+        ruleBadge: "Photos + Files: JPG, PNG, WEBP, HEIC, PDF, DOC, DOCX, ZIP • Max 200 MB",
+        subtitle: "Tricky problems, handwritten solutions, screenshots, and problem sheets.",
+        quickLabel: "Upload to Good Questions",
+        emptyTitle: "No good questions shared yet",
+        emptyDesc: "Snap a photo of a tricky question (JPG, PNG, WEBP, HEIC) or upload a PDF/DOCX/ZIP problem sheet (up to 200 MB).",
         allowImages: true,
-        allowedExts: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'pdf', 'doc', 'docx', 'zip'],
-        acceptAttr: 'image/png,image/jpeg,image/jpg,image/webp,image/gif,.pdf,.doc,.docx,.zip',
-        formatsText: 'Accepted: Photos (PNG, JPG, WEBP, GIF) & Files (PDF, DOC, DOCX, ZIP) — Max 200 MB'
+        allowedExts: ["jpg", "jpeg", "png", "webp", "heic", "pdf", "doc", "docx", "zip"],
+        acceptAttr: "image/jpeg,image/png,image/webp,image/heic,.jpg,.jpeg,.png,.webp,.heic,.pdf,.doc,.docx,.zip",
+        formatsText: "Accepted: Photos (JPG, PNG, WEBP, HEIC) & Files (PDF, DOC, DOCX, ZIP) — Max 200 MB"
       }
     };
 
-    const IMG_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
+    const IMG_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "heic"];
 
-    // -----------------------------------------------------------------------
-    // B. GLOBAL STATE
-    // -----------------------------------------------------------------------
+    // =======================================================================
+    // 3. APPLICATION STATE
+    // =======================================================================
     let appState = {
-      userName: '',
-      activeFolder: 'test_papers',
-      activeSubject: 'ALL',
-      sortBy: 'newest',
-      searchQuery: '',
+      userName: "",
+      activeFolder: "test_papers",
+      activeSubject: "ALL",
+      sortBy: "newest",
+      searchQuery: "",
       selectedFile: null,
       cloudItems: [],
       localItems: [],
@@ -782,21 +771,21 @@ service cloud.firestore {
     let db = null;
     let auth = null;
 
-    // -----------------------------------------------------------------------
-    // C. MODAL ISOLATION & LOCAL INDEXEDDB PERSISTENCE ('StudyVaultDB')
-    // -----------------------------------------------------------------------
+    // =======================================================================
+    // 4. MODAL ISOLATION & INDEXEDDB OFFLINE CACHE ('StudyVaultLocalCache')
+    // =======================================================================
     function setModalOpen(modalId, isOpen) {
       const el = document.getElementById(modalId);
       if (!el) return;
       if (isOpen) {
-        el.classList.add('modal-open');
+        el.classList.add("modal-open");
       } else {
-        el.classList.remove('modal-open');
+        el.classList.remove("modal-open");
       }
     }
 
-    const IDB_NAME = 'StudyVaultDB';
-    const IDB_STORE = 'files_store';
+    const IDB_NAME = "StudyVaultLocalCache";
+    const IDB_STORE = "cached_files";
 
     function openLocalDB() {
       return new Promise((resolve, reject) => {
@@ -804,7 +793,7 @@ service cloud.firestore {
         req.onupgradeneeded = (e) => {
           const idb = e.target.result;
           if (!idb.objectStoreNames.contains(IDB_STORE)) {
-            idb.createObjectStore(IDB_STORE, { keyPath: 'clientId' });
+            idb.createObjectStore(IDB_STORE, { keyPath: "clientId" });
           }
         };
         req.onsuccess = () => resolve(req.result);
@@ -815,21 +804,36 @@ service cloud.firestore {
     async function saveToLocalDB(record) {
       const idb = await openLocalDB();
       return new Promise((resolve, reject) => {
-        const tx = idb.transaction(IDB_STORE, 'readwrite');
+        const tx = idb.transaction(IDB_STORE, "readwrite");
         tx.objectStore(IDB_STORE).put(record);
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
       });
     }
 
+    async function deleteFromLocalDB(clientId) {
+      if (!clientId) return;
+      try {
+        const idb = await openLocalDB();
+        return new Promise((resolve) => {
+          const tx = idb.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).delete(clientId);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch {
+        // Ignore IndexedDB delete error
+      }
+    }
+
     async function loadAllFromLocalDB() {
       try {
         const idb = await openLocalDB();
         return new Promise((resolve, reject) => {
-          const tx = idb.transaction(IDB_STORE, 'readonly');
+          const tx = idb.transaction(IDB_STORE, "readonly");
           const req = tx.objectStore(IDB_STORE).getAll();
           req.onsuccess = () => {
-            const rows = (req.result || []).map(item => {
+            const rows = (req.result || []).map((item) => {
               if (item.blob instanceof Blob && !item.objectUrl) {
                 item.objectUrl = URL.createObjectURL(item.blob);
               }
@@ -840,44 +844,42 @@ service cloud.firestore {
           req.onerror = () => reject(req.error);
         });
       } catch (err) {
-        console.warn('IndexedDB unavailable:', err);
+        console.warn("IndexedDB unavailable:", err);
         return [];
       }
     }
 
-    // -----------------------------------------------------------------------
-    // D. FIREBASE FIRESTORE REAL-TIME SYNC (WITH STRICT 3.5s TIMEOUT FALLBACK)
-    // -----------------------------------------------------------------------
+    // =======================================================================
+    // 5. FIREBASE AUTH & FIRESTORE REAL-TIME SYNC (3.5s SAFETY TIMEOUT)
+    // =======================================================================
     function setCloudStatusUI(mode, badgeLabel, detailMessage) {
-      const statusBadge = document.getElementById('sync-status-badge');
-      const statusDot = document.getElementById('sync-status-dot');
-      const statusText = document.getElementById('sync-status-text');
-      const diagBadge = document.getElementById('diag-badge');
-      const diagDetail = document.getElementById('diag-detail-text');
-      const warningBanner = document.getElementById('cloud-warning-banner');
+      const statusBadge = document.getElementById("sync-status-badge");
+      const statusDot = document.getElementById("sync-status-dot");
+      const statusText = document.getElementById("sync-status-text");
+      const diagBadge = document.getElementById("diag-badge");
+      const diagDetail = document.getElementById("diag-detail-text");
 
       statusText.textContent = badgeLabel;
       diagDetail.textContent = detailMessage;
 
-      if (mode === 'ok') {
-        statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80 hover:bg-emerald-100/70 transition cursor-pointer truncate';
-        statusDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0';
-        diagBadge.className = 'font-mono text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold';
-        diagBadge.textContent = 'Live Cloud Sync';
-        warningBanner.classList.add('hidden');
-      } else if (mode === 'warn') {
-        statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition cursor-pointer truncate';
-        statusDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0';
-        diagBadge.className = 'font-mono text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold';
-        diagBadge.textContent = 'Firestore Setup Needed';
-        document.getElementById('cloud-warning-desc').textContent = detailMessage;
-        warningBanner.classList.remove('hidden');
+      if (mode === "ok") {
+        statusBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80 hover:bg-emerald-100/70 transition cursor-pointer truncate";
+        statusDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0";
+        diagBadge.className = "font-mono text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold";
+        diagBadge.textContent = "Shared Cloud Live (200 MB)";
       } else {
-        statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200/70 transition cursor-pointer truncate';
-        statusDot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500 shrink-0';
-        diagBadge.className = 'font-mono text-xs px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800 font-semibold';
-        diagBadge.textContent = 'Local Vault Mode';
+        statusBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition cursor-pointer truncate";
+        statusDot.className = "w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0";
+        diagBadge.className = "font-mono text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold";
+        diagBadge.textContent = "Local Offline Mode";
       }
+    }
+
+    function showBackendAlert(title, desc) {
+      const banner = document.getElementById("backend-alert-banner");
+      document.getElementById("backend-alert-title").textContent = title;
+      document.getElementById("backend-alert-desc").textContent = desc;
+      banner.classList.remove("hidden");
     }
 
     function withTimeout(promise, ms, label) {
@@ -892,7 +894,7 @@ service cloud.firestore {
 
     async function initCloudBackend() {
       const bootFallbackTimer = setTimeout(() => {
-        document.getElementById('loading-state').classList.add('hidden');
+        document.getElementById("loading-state").classList.add("hidden");
         renderWorkspace();
       }, 3500);
 
@@ -901,15 +903,15 @@ service cloud.firestore {
         auth = getAuth(app);
         db = getFirestore(app);
 
-        await withTimeout(signInAnonymously(auth), 3500, 'Firebase Anonymous Auth');
+        await withTimeout(signInAnonymously(auth), 3500, "Firebase Anonymous Auth");
 
         appState.userId = auth.currentUser?.uid || crypto.randomUUID();
         appState.firebaseReady = true;
 
         setCloudStatusUI(
-          'ok',
-          'Shared Cloud Live (200 MB)',
-          'Connected to Firebase Firestore (orzvault) and permanent 200 MB cloud file hosting. All uploads sync across devices in real time.'
+          "ok",
+          "Shared Cloud Live (200 MB)",
+          "Connected to Firebase Firestore (artifacts/orzvault/public/data/studyvault_resources) and Backblaze B2 presigned uploads."
         );
 
         const publicCol = collection(db, ...COLLECTION_PATH);
@@ -922,120 +924,109 @@ service cloud.firestore {
               docs.push({ id: docSnap.id, ...docSnap.data() });
             });
             appState.cloudItems = docs;
-            document.getElementById('loading-state').classList.add('hidden');
+            document.getElementById("loading-state").classList.add("hidden");
             renderWorkspace();
           },
           (err) => {
             clearTimeout(bootFallbackTimer);
-            console.warn('Firestore snapshot error:', err);
+            console.warn("Firestore snapshot error:", err);
             appState.firebaseReady = false;
             setCloudStatusUI(
-              'warn',
-              'Firestore Rules Needed',
-              `Firestore permission error (${err.code || err.message}). Open Firebase Console → Cloud Firestore → Rules and publish the required rules.`
+              "offline",
+              "Local Offline Mode",
+              `Firestore error (${err.code || err.message}). Running in local IndexedDB cache mode.`
             );
-            document.getElementById('loading-state').classList.add('hidden');
+            document.getElementById("loading-state").classList.add("hidden");
             renderWorkspace();
           }
         );
       } catch (err) {
         clearTimeout(bootFallbackTimer);
-        console.warn('Cloud initialization fallback:', err.message);
+        console.warn("Firebase connection fallback:", err.message);
         appState.firebaseReady = false;
         setCloudStatusUI(
-          'warn',
-          'Auth / Cloud Setup Needed',
-          `Could not connect to Firebase (${err.message}). Make sure Anonymous Auth is enabled in Firebase Console → Authentication.`
+          "offline",
+          "Local Offline Mode",
+          `Could not reach Firebase (${err.message}). Running in Local Offline Mode via IndexedDB.`
         );
-        document.getElementById('loading-state').classList.add('hidden');
+        document.getElementById("loading-state").classList.add("hidden");
         renderWorkspace();
       }
     }
 
-    window.openCloudDiagModal = function () {
-      setModalOpen('cloud-diag-modal', true);
+    window.openStatusModal = function () {
+      setModalOpen("status-modal", true);
     };
 
-    window.closeCloudDiagModal = function () {
-      setModalOpen('cloud-diag-modal', false);
+    window.closeStatusModal = function () {
+      setModalOpen("status-modal", false);
     };
 
-    window.copyFirestoreRules = function () {
-      const text = document.getElementById('firestore-rules-code').textContent;
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('Firestore Rules copied to clipboard!');
-    };
-
-    // -----------------------------------------------------------------------
-    // E. FIRST-VISIT NAME GATE & PERSISTENT CORNER PROFILE
-    // -----------------------------------------------------------------------
-    const USER_NAME_KEY = 'studyvault_user_name';
+    // =======================================================================
+    // 6. FIRST-VISIT NAME GATE & TOP-RIGHT BADGE
+    // =======================================================================
+    const USER_NAME_KEY = "studyvault_user_name";
 
     function initUserIdentity() {
-      const saved = (localStorage.getItem(USER_NAME_KEY) || '').trim();
+      const saved = (localStorage.getItem(USER_NAME_KEY) || "").trim();
       if (saved.length >= 2) {
         appState.userName = saved;
         updateUserBadgeUI();
-        setModalOpen('name-gate-modal', false);
+        setModalOpen("name-gate-modal", false);
       } else {
         openNameModal(false);
       }
     }
 
     function updateUserBadgeUI() {
-      const name = appState.userName || 'Student';
-      document.getElementById('header-user-name').textContent = name;
-      document.getElementById('upload-modal-username').textContent = name;
+      const name = appState.userName || "Student";
+      document.getElementById("header-user-name").textContent = name;
+      document.getElementById("upload-modal-username").textContent = name;
       const initials = name
         .split(/\s+/)
         .slice(0, 2)
-        .map(w => w[0] || '')
-        .join('')
-        .toUpperCase() || 'S';
-      document.getElementById('header-user-avatar').textContent = initials;
+        .map((w) => w[0] || "")
+        .join("")
+        .toUpperCase() || "S";
+      document.getElementById("header-user-avatar").textContent = initials;
     }
 
     window.openNameModal = function (allowCancel = true) {
-      const input = document.getElementById('user-name-input');
-      const cancelBtn = document.getElementById('name-gate-cancel');
-      const titleEl = document.getElementById('name-gate-title');
-      const subEl = document.getElementById('name-gate-subtitle');
+      const input = document.getElementById("user-name-input");
+      const cancelBtn = document.getElementById("name-gate-cancel");
+      const titleEl = document.getElementById("name-gate-title");
+      const subEl = document.getElementById("name-gate-subtitle");
 
-      document.getElementById('name-gate-error').classList.add('hidden');
-      input.value = appState.userName || '';
+      document.getElementById("name-gate-error").classList.add("hidden");
+      input.value = appState.userName || "";
 
       if (allowCancel && appState.userName) {
-        cancelBtn.classList.remove('hidden');
-        titleEl.textContent = 'Update Your Display Name';
-        subEl.textContent = 'Change the name shown in the corner badge on your future uploads.';
+        cancelBtn.classList.remove("hidden");
+        titleEl.textContent = "Update Your Display Name";
+        subEl.textContent = "Change the name displayed in your top-right badge and future uploads.";
       } else {
-        cancelBtn.classList.add('hidden');
-        titleEl.textContent = 'Welcome to StudyVault';
-        subEl.textContent = 'Enter your name first to access the vault. Your name will be remembered and displayed in a corner badge on everything you upload.';
+        cancelBtn.classList.add("hidden");
+        titleEl.textContent = "Welcome to StudyVault";
+        subEl.textContent = "Enter your name to access the shared JEE & competitive exam repository. Your name will appear as a tag on everything you upload.";
       }
 
-      setModalOpen('name-gate-modal', true);
+      setModalOpen("name-gate-modal", true);
       setTimeout(() => input.focus(), 50);
     };
 
     window.closeNameModal = function () {
       if (!appState.userName) return;
-      setModalOpen('name-gate-modal', false);
+      setModalOpen("name-gate-modal", false);
     };
 
-    document.getElementById('name-gate-form').addEventListener('submit', (e) => {
+    document.getElementById("name-gate-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      const input = document.getElementById('user-name-input');
-      const errEl = document.getElementById('name-gate-error');
+      const input = document.getElementById("user-name-input");
+      const errEl = document.getElementById("name-gate-error");
       const val = input.value.trim();
 
       if (val.length < 2) {
-        errEl.classList.remove('hidden');
+        errEl.classList.remove("hidden");
         input.focus();
         return;
       }
@@ -1044,12 +1035,13 @@ service cloud.firestore {
       localStorage.setItem(USER_NAME_KEY, val);
       updateUserBadgeUI();
       closeNameModal();
-      showToast(`Welcome, ${val}!`);
+      renderWorkspace();
+      showToast(`Signed in as ${val}`);
     });
 
-    // -----------------------------------------------------------------------
-    // F. FOLDER SELECTION, SEARCH & FILTERING
-    // -----------------------------------------------------------------------
+    // =======================================================================
+    // 7. FOLDER NAVIGATION, SEARCH, FILTER & SORT
+    // =======================================================================
     window.selectFolder = function (folderId) {
       appState.activeFolder = folderId;
 
@@ -1059,38 +1051,39 @@ service cloud.firestore {
         const countBadge = document.getElementById(`count-${fid}`);
 
         if (fid === folderId) {
-          btn.className = 'folder-card text-left p-4 rounded-2xl border-2 border-indigo-600 bg-white shadow-sm transition-all flex items-start justify-between gap-3 cursor-pointer';
-          icon.className = 'w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 transition-colors';
-          countBadge.className = 'font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 tabular-nums';
+          btn.className = "folder-card text-left p-4 rounded-2xl border-2 border-indigo-600 bg-white shadow-sm transition-all flex items-start justify-between gap-3 cursor-pointer";
+          icon.className = "w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 transition-colors";
+          countBadge.className = "font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 tabular-nums";
         } else {
-          btn.className = 'folder-card text-left p-4 rounded-2xl border border-slate-200/90 bg-white hover:border-slate-300 shadow-2xs transition-all flex items-start justify-between gap-3 cursor-pointer';
-          icon.className = 'w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-colors';
-          countBadge.className = 'font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 tabular-nums';
+          btn.className = "folder-card text-left p-4 rounded-2xl border border-slate-200/90 bg-white hover:border-slate-300 shadow-2xs transition-all flex items-start justify-between gap-3 cursor-pointer";
+          icon.className = "w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-colors";
+          countBadge.className = "font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 tabular-nums";
         }
       });
 
       const cfg = FOLDER_CONFIG[folderId];
-      document.getElementById('active-folder-heading').innerHTML = `
+      document.getElementById("active-folder-heading").innerHTML = `
         <span>${cfg.heading}</span>
         <span class="text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-md bg-slate-200/70 text-slate-700">
           ${cfg.ruleBadge}
         </span>
       `;
-      document.getElementById('active-folder-sub').textContent = cfg.subtitle;
-      document.getElementById('quick-upload-label').textContent = cfg.quickLabel;
+      document.getElementById("active-folder-sub").textContent = cfg.subtitle;
+      document.getElementById("quick-upload-label").textContent = cfg.quickLabel;
 
       renderWorkspace();
     };
 
     function getMergedItems() {
-      const cloudClientIds = new Set(appState.cloudItems.map(i => i.clientId).filter(Boolean));
-      const uniqueLocal = appState.localItems.filter(i => !cloudClientIds.has(i.clientId));
-      const localByClientId = new Map(appState.localItems.map(i => [i.clientId, i]));
+      const cloudClientIds = new Set(appState.cloudItems.map((i) => i.clientId).filter(Boolean));
+      const uniqueLocal = appState.localItems.filter((i) => !cloudClientIds.has(i.clientId));
+      const localByClientId = new Map(appState.localItems.map((i) => [i.clientId, i]));
 
-      const enrichedCloud = appState.cloudItems.map(cItem => {
+      const enrichedCloud = appState.cloudItems.map((cItem) => {
         const localMatch = localByClientId.get(cItem.clientId);
         return {
           ...cItem,
+          isCloudDoc: true,
           localObjectUrl: localMatch?.objectUrl || null
         };
       });
@@ -1098,10 +1091,12 @@ service cloud.firestore {
       const all = [...enrichedCloud, ...uniqueLocal];
 
       all.sort((a, b) => {
-        if (appState.sortBy === 'oldest') return (a.createdAt || 0) - (b.createdAt || 0);
-        if (appState.sortBy === 'largest') return (b.fileSize || 0) - (a.fileSize || 0);
+        if (appState.sortBy === "oldest") return (a.createdAt || 0) - (b.createdAt || 0);
+        if (appState.sortBy === "largest") return (b.fileSize || 0) - (a.fileSize || 0);
+        if (appState.sortBy === "title_az") return String(a.title || "").localeCompare(String(b.title || ""));
         return (b.createdAt || 0) - (a.createdAt || 0);
       });
+
       return all;
     }
 
@@ -1109,63 +1104,63 @@ service cloud.firestore {
       const allItems = getMergedItems();
 
       const counts = { test_papers: 0, books: 0, good_questions: 0 };
-      allItems.forEach(item => {
+      allItems.forEach((item) => {
         if (counts[item.folder] !== undefined) counts[item.folder]++;
       });
-      document.getElementById('count-test_papers').textContent = counts.test_papers;
-      document.getElementById('count-books').textContent = counts.books;
-      document.getElementById('count-good_questions').textContent = counts.good_questions;
+      document.getElementById("count-test_papers").textContent = counts.test_papers;
+      document.getElementById("count-books").textContent = counts.books;
+      document.getElementById("count-good_questions").textContent = counts.good_questions;
 
       const q = appState.searchQuery.toLowerCase().trim();
-      const filtered = allItems.filter(item => {
+      const filtered = allItems.filter((item) => {
         if (item.folder !== appState.activeFolder) return false;
-        if (appState.activeSubject !== 'ALL' && item.subject !== appState.activeSubject) return false;
+        if (appState.activeSubject !== "ALL" && item.subject !== appState.activeSubject) return false;
         if (q) {
-          const hay = `${item.title || ''} ${item.note || ''} ${item.uploaderName || ''} ${item.fileName || ''}`.toLowerCase();
+          const hay = `${item.title || ""} ${item.note || ""} ${item.uploaderName || ""} ${item.fileName || ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
-      const gridEl = document.getElementById('resources-grid');
-      const emptyEl = document.getElementById('empty-state');
+      const gridEl = document.getElementById("resources-grid");
+      const emptyEl = document.getElementById("empty-state");
       const cfg = FOLDER_CONFIG[appState.activeFolder];
 
       if (filtered.length === 0) {
-        gridEl.classList.add('hidden');
-        emptyEl.classList.remove('hidden');
+        gridEl.classList.add("hidden");
+        emptyEl.classList.remove("hidden");
 
-        if (q || appState.activeSubject !== 'ALL') {
-          document.getElementById('empty-state-title').textContent = 'No matching resources found';
-          document.getElementById('empty-state-desc').textContent = 'Try clearing your search filter or switching back to "All Subjects".';
-          document.getElementById('empty-state-btn-text').textContent = cfg.quickLabel;
+        if (q || appState.activeSubject !== "ALL") {
+          document.getElementById("empty-state-title").textContent = "No matching resources found";
+          document.getElementById("empty-state-desc").textContent = "Try clearing your search query or switching back to \"All Subjects\".";
+          document.getElementById("empty-state-btn-text").textContent = cfg.quickLabel;
         } else {
-          document.getElementById('empty-state-title').textContent = cfg.emptyTitle;
-          document.getElementById('empty-state-desc').textContent = cfg.emptyDesc;
-          document.getElementById('empty-state-btn-text').textContent = cfg.quickLabel;
+          document.getElementById("empty-state-title").textContent = cfg.emptyTitle;
+          document.getElementById("empty-state-desc").textContent = cfg.emptyDesc;
+          document.getElementById("empty-state-btn-text").textContent = cfg.quickLabel;
         }
         if (window.lucide) window.lucide.createIcons();
         return;
       }
 
-      emptyEl.classList.add('hidden');
-      gridEl.classList.remove('hidden');
-      gridEl.innerHTML = filtered.map(item => buildResourceCardHTML(item)).join('');
+      emptyEl.classList.add("hidden");
+      gridEl.classList.remove("hidden");
+      gridEl.innerHTML = filtered.map((item) => buildResourceCardHTML(item)).join("");
       if (window.lucide) window.lucide.createIcons();
     }
 
     function escapeHTML(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function formatBytes(bytes) {
-      if (!bytes || bytes <= 0) return 'File';
-      const units = ['B', 'KB', 'MB', 'GB'];
+      if (!bytes || bytes <= 0) return "File";
+      const units = ["B", "KB", "MB", "GB"];
       let i = 0;
       let val = bytes;
       while (val >= 1024 && i < units.length - 1) {
@@ -1176,53 +1171,56 @@ service cloud.firestore {
     }
 
     function formatTimeAgo(ts) {
-      if (!ts) return 'Just now';
+      if (!ts) return "Just now";
       const diffSec = Math.max(1, Math.floor((Date.now() - ts) / 1000));
-      if (diffSec < 60) return 'Just now';
+      if (diffSec < 60) return "Just now";
       const diffMin = Math.floor(diffSec / 60);
       if (diffMin < 60) return `${diffMin}m ago`;
       const diffHr = Math.floor(diffMin / 60);
       if (diffHr < 24) return `${diffHr}h ago`;
       const diffDay = Math.floor(diffHr / 24);
       if (diffDay < 7) return `${diffDay}d ago`;
-      return new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+      return new Date(ts).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
     }
 
     function getSubjectBadgeStyle(subject) {
       switch (subject) {
-        case 'Physics':
-          return 'bg-sky-50 text-sky-700 border-sky-200/80';
-        case 'Physical Chemistry':
-          return 'bg-amber-50 text-amber-700 border-amber-200/80';
-        case 'Organic Chemistry':
-          return 'bg-emerald-50 text-emerald-700 border-emerald-200/80';
-        case 'Inorganic Chemistry':
-          return 'bg-teal-50 text-teal-700 border-teal-200/80';
-        case 'Mathematics':
-          return 'bg-violet-50 text-violet-700 border-violet-200/80';
+        case "Physics":
+          return "bg-sky-50 text-sky-700 border-sky-200/80";
+        case "Physical Chemistry":
+          return "bg-amber-50 text-amber-700 border-amber-200/80";
+        case "Organic Chemistry":
+          return "bg-emerald-50 text-emerald-700 border-emerald-200/80";
+        case "Inorganic Chemistry":
+          return "bg-teal-50 text-teal-700 border-teal-200/80";
+        case "Mathematics":
+          return "bg-violet-50 text-violet-700 border-violet-200/80";
         default:
-          return 'bg-slate-100 text-slate-700 border-slate-200/80';
+          return "bg-slate-100 text-slate-700 border-slate-200/80";
       }
     }
 
     function buildResourceCardHTML(item) {
       const safeTitle = escapeHTML(item.title);
-      const safeUploader = escapeHTML(item.uploaderName || 'Anonymous');
-      const safeNote = escapeHTML(item.note || '');
-      const safeSubject = escapeHTML(item.subject || 'Full Syllabus');
-      const ext = escapeHTML((item.fileExt || 'FILE').toUpperCase());
+      const safeUploader = escapeHTML(item.uploaderName || "Anonymous");
+      const safeNote = escapeHTML(item.note || "");
+      const safeSubject = escapeHTML(item.subject || "Full Syllabus");
+      const ext = escapeHTML((item.fileExt || "FILE").toUpperCase());
       const sizeStr = formatBytes(item.fileSize);
       const timeStr = formatTimeAgo(item.createdAt);
       const subjStyle = getSubjectBadgeStyle(item.subject);
-      const resolvedUrl = item.localObjectUrl || item.downloadUrl || item.dataUrl || '';
-      const hasDownloadSource = Boolean(resolvedUrl);
+      const resolvedUrl = item.localObjectUrl || item.fileUrl || item.downloadUrl || "";
+      const hasFile = Boolean(resolvedUrl);
       const isImage = Boolean(item.isImage);
-      const isPdf = ext === 'PDF';
-      const canPreview = Boolean(resolvedUrl) && (isImage || isPdf);
       const encodedId = encodeURIComponent(item.id || item.clientId);
 
-      const thumbnailBlock = isImage && resolvedUrl
-        ? `
+      const isOwner =
+        (appState.userId && item.uploaderUid && item.uploaderUid === appState.userId) ||
+        (appState.userName && item.uploaderName && item.uploaderName.toLowerCase() === appState.userName.toLowerCase());
+
+      const thumbnailBlock =
+        isImage && resolvedUrl
+          ? `
           <div
             onclick="openPreviewById('${encodedId}')"
             class="relative h-44 w-full bg-slate-100 overflow-hidden border-b border-slate-200/80 cursor-zoom-in group"
@@ -1240,7 +1238,7 @@ service cloud.firestore {
             </div>
           </div>
         `
-        : '';
+          : "";
 
       return `
         <article class="bg-white rounded-2xl border border-slate-200/90 hover:border-slate-300 shadow-2xs hover:shadow-md transition-all flex flex-col overflow-hidden relative">
@@ -1248,13 +1246,12 @@ service cloud.firestore {
 
           <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
             <div class="space-y-2.5">
-              <!-- Top Row: Subject Tag + Little Corner Uploader Badge -->
+              <!-- Top Row: Subject Pill + Uploader Tag -->
               <div class="flex items-start justify-between gap-2">
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border ${subjStyle}">
                   ${safeSubject}
                 </span>
 
-                <!-- Corner Badge displaying who uploaded the file -->
                 <span
                   title="Uploaded by ${safeUploader}"
                   class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-indigo-50/90 text-indigo-800 border border-indigo-200/80 max-w-[165px]"
@@ -1264,13 +1261,17 @@ service cloud.firestore {
                 </span>
               </div>
 
-              <!-- File Icon + Title -->
+              <!-- File Type Badge + Title -->
               <div class="flex items-start gap-3 pt-0.5">
-                ${!isImage ? `
+                ${
+                  !isImage
+                    ? `
                   <div class="w-10 h-10 rounded-xl bg-slate-900 text-white font-mono text-[11px] font-bold flex items-center justify-center shrink-0 shadow-2xs">
                     ${ext}
                   </div>
-                ` : ''}
+                `
+                    : ""
+                }
                 <div class="min-w-0 flex-1">
                   <h4 class="text-sm sm:text-base font-bold text-slate-900 leading-snug line-clamp-2">
                     ${safeTitle}
@@ -1285,78 +1286,90 @@ service cloud.firestore {
                 </div>
               </div>
 
-              ${safeNote ? `
+              ${
+                safeNote
+                  ? `
                 <p class="text-xs text-slate-600 leading-relaxed line-clamp-2 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
                   ${safeNote}
                 </p>
-              ` : ''}
+              `
+                  : ""
+              }
             </div>
 
-            <!-- Action Footer: Preview (if PDF/Image) + Download -->
+            <!-- Action Footer: Preview / Download + Owner Delete -->
             <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
-              ${canPreview ? `
+              ${
+                hasFile
+                  ? `
                 <button
                   type="button"
                   onclick="openPreviewById('${encodedId}')"
-                  class="flex-1 py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <i data-lucide="eye" class="w-3.5 h-3.5 text-slate-500"></i>
-                  <span>${isImage ? 'Zoom' : 'Preview'}</span>
-                </button>
-              ` : ''}
-
-              ${hasDownloadSource ? `
-                <button
-                  type="button"
-                  onclick="downloadResourceById('${encodedId}')"
                   class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
                 >
-                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                  <span>Download</span>
+                  <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                  <span>Preview / Download</span>
                 </button>
-              ` : `
+              `
+                  : `
                 <button
                   type="button"
                   disabled
                   class="flex-1 py-2 px-3 rounded-xl bg-slate-100 text-slate-400 text-xs font-semibold flex items-center justify-center gap-1.5"
                 >
-                  <span>File Unavailable</span>
+                  <span>Local Only (Deploy /api/b2-sign)</span>
                 </button>
-              `}
+              `
+              }
+
+              ${
+                isOwner
+                  ? `
+                <button
+                  type="button"
+                  onclick="deleteResourceById('${encodedId}')"
+                  title="Delete your upload"
+                  class="p-2 rounded-xl border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition cursor-pointer"
+                >
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              `
+                  : ""
+              }
             </div>
           </div>
         </article>
       `;
     }
 
-    // -----------------------------------------------------------------------
-    // G. UPLOAD MODAL, VALIDATION & 200 MB CLOUD UPLOAD ENGINE
-    // -----------------------------------------------------------------------
+    // =======================================================================
+    // 8. UPLOAD MODAL, VALIDATION & BACKBLAZE B2 PRESIGNED PUT UPLOAD
+    // =======================================================================
     window.openUploadModal = function () {
       if (!appState.userName) {
         openNameModal(false);
         return;
       }
 
-      const folderSelect = document.getElementById('upload-folder-select');
+      const folderSelect = document.getElementById("upload-folder-select");
       folderSelect.value = appState.activeFolder;
       syncUploadModalRules(appState.activeFolder);
 
-      document.getElementById('upload-title-input').value = '';
-      document.getElementById('upload-note-input').value = '';
-      document.getElementById('upload-file-error').classList.add('hidden');
-      document.getElementById('upload-progress-wrap').classList.add('hidden');
+      document.getElementById("upload-title-input").value = "";
+      document.getElementById("upload-note-input").value = "";
+      document.getElementById("upload-file-error").classList.add("hidden");
+      document.getElementById("upload-progress-wrap").classList.add("hidden");
       clearSelectedFile();
 
-      setModalOpen('upload-modal', true);
+      setModalOpen("upload-modal", true);
     };
 
     window.closeUploadModal = function () {
-      setModalOpen('upload-modal', false);
+      setModalOpen("upload-modal", false);
     };
 
     function handleFileChosen(file) {
-      const folderId = document.getElementById('upload-folder-select').value;
+      const folderId = document.getElementById("upload-folder-select").value;
       const check = validateFileForFolder(file, folderId);
 
       if (!check.valid) {
@@ -1365,50 +1378,50 @@ service cloud.firestore {
         return;
       }
 
-      document.getElementById('upload-file-error').classList.add('hidden');
+      document.getElementById("upload-file-error").classList.add("hidden");
       appState.selectedFile = file;
 
-      document.getElementById('dropzone-placeholder').classList.add('hidden');
-      const selBox = document.getElementById('dropzone-selected');
-      selBox.classList.remove('hidden');
-      selBox.classList.add('flex');
+      document.getElementById("dropzone-placeholder").classList.add("hidden");
+      const selBox = document.getElementById("dropzone-selected");
+      selBox.classList.remove("hidden");
+      selBox.classList.add("flex");
 
-      document.getElementById('selected-file-ext').textContent = check.ext.toUpperCase();
-      document.getElementById('selected-file-name').textContent = file.name;
-      document.getElementById('selected-file-size').textContent = formatBytes(file.size);
+      document.getElementById("selected-file-ext").textContent = check.ext.toUpperCase();
+      document.getElementById("selected-file-name").textContent = file.name;
+      document.getElementById("selected-file-size").textContent = formatBytes(file.size);
 
-      const titleInput = document.getElementById('upload-title-input');
+      const titleInput = document.getElementById("upload-title-input");
       if (!titleInput.value.trim()) {
-        const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
-        titleInput.value = cleanName.slice(0, 90);
+        const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim();
+        titleInput.value = cleanName.slice(0, 100);
       }
     }
 
     window.clearSelectedFile = function (event) {
       if (event) event.stopPropagation();
       appState.selectedFile = null;
-      const fileInput = document.getElementById('upload-file-input');
-      if (fileInput) fileInput.value = '';
-      document.getElementById('dropzone-placeholder').classList.remove('hidden');
-      const selBox = document.getElementById('dropzone-selected');
-      selBox.classList.add('hidden');
-      selBox.classList.remove('flex');
+      const fileInput = document.getElementById("upload-file-input");
+      if (fileInput) fileInput.value = "";
+      document.getElementById("dropzone-placeholder").classList.remove("hidden");
+      const selBox = document.getElementById("dropzone-selected");
+      selBox.classList.add("hidden");
+      selBox.classList.remove("flex");
     };
 
     function showUploadError(msg) {
-      const errEl = document.getElementById('upload-file-error');
+      const errEl = document.getElementById("upload-file-error");
       errEl.textContent = msg;
-      errEl.classList.remove('hidden');
+      errEl.classList.remove("hidden");
     }
 
     function syncUploadModalRules(folderId) {
       const cfg = FOLDER_CONFIG[folderId];
-      const fileInput = document.getElementById('upload-file-input');
-      const hintEl = document.getElementById('upload-allowed-hint');
-      const formatsEl = document.getElementById('dropzone-formats-text');
+      const fileInput = document.getElementById("upload-file-input");
+      const hintEl = document.getElementById("upload-allowed-hint");
+      const formatsEl = document.getElementById("dropzone-formats-text");
 
-      fileInput.setAttribute('accept', cfg.acceptAttr);
-      hintEl.textContent = cfg.allowImages ? '(Photos + Document Files)' : '(Document Files Only — No Photos)';
+      fileInput.setAttribute("accept", cfg.acceptAttr);
+      hintEl.textContent = cfg.allowImages ? "(Photos + Document Files)" : "(Document Files Only — No Photos)";
       formatsEl.textContent = cfg.formatsText;
 
       if (appState.selectedFile) {
@@ -1417,13 +1430,13 @@ service cloud.firestore {
           showUploadError(validation.error);
           clearSelectedFile();
         } else {
-          document.getElementById('upload-file-error').classList.add('hidden');
+          document.getElementById("upload-file-error").classList.add("hidden");
         }
       }
     }
 
     function validateFileForFolder(file, folderId) {
-      if (!file) return { valid: false, error: 'Please select a file to upload.' };
+      if (!file) return { valid: false, error: "Please select a file to upload." };
 
       if (file.size > MAX_FILE_SIZE_BYTES) {
         return {
@@ -1433,89 +1446,108 @@ service cloud.firestore {
       }
 
       const cfg = FOLDER_CONFIG[folderId];
-      const ext = (file.name.split('.').pop() || '').toLowerCase();
-      const isImage = file.type.startsWith('image/') || IMG_EXTENSIONS.includes(ext);
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+      const isImage = file.type.startsWith("image/") || IMG_EXTENSIONS.includes(ext);
       const isAllowedExt = cfg.allowedExts.includes(ext);
 
       if (!cfg.allowImages && isImage) {
         return {
           valid: false,
-          error: `"${cfg.heading}" only accepts document files (${cfg.allowedExts.join(', ').toUpperCase()}). Switch to "3. Good Questions" to upload photos.`
+          error: `"${cfg.heading}" only accepts document files (${cfg.allowedExts.join(", ").toUpperCase()}). Switch to "3. Good Questions" to upload photos.`
         };
       }
 
       if (!isAllowedExt && !(cfg.allowImages && isImage)) {
         return {
           valid: false,
-          error: `Unsupported file type (.${ext || 'unknown'}). ${cfg.formatsText}.`
+          error: `Unsupported file type (.${ext || "unknown"}). ${cfg.formatsText}.`
         };
       }
 
-      return { valid: true, isImage, ext: ext || (isImage ? 'IMG' : 'FILE') };
+      return { valid: true, isImage, ext: ext || (isImage ? "IMG" : "FILE") };
     }
 
-    function fileToDataURL(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(file);
-      });
-    }
+    /**
+     * Step 1: Request presigned PUT URL from /api/b2-sign
+     * Step 2: PUT raw File binary directly to Backblaze B2 with XHR progress tracking
+     */
+    async function uploadFileToBackblazeB2(file, onProgress) {
+      const contentType = file.type || "application/octet-stream";
 
-    function uploadMultipartWithProgress(endpointUrl, file, onProgress) {
-      return new Promise((resolve, reject) => {
-        const formData = new FormData();
-        formData.append('reqtype', 'fileupload');
-        formData.append('fileToUpload', file, file.name);
+      let signResp;
+      try {
+        signResp = await fetch("/api/b2-sign", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            filename: file.name,
+            contentType,
+            size: file.size
+          })
+        });
+      } catch (networkErr) {
+        throw new Error("SIGNER_UNREACHABLE: Could not reach /api/b2-sign.");
+      }
 
+      if (!signResp.ok) {
+        const errText = await signResp.text().catch(() => "");
+        if (signResp.status === 404) {
+          throw new Error("SIGNER_UNREACHABLE: /api/b2-sign route not found (404).");
+        }
+        throw new Error(`Signer error (${signResp.status}): ${errText.slice(0, 140)}`);
+      }
+
+      const signData = await signResp.json();
+      const { uploadUrl, publicUrl, method = "PUT", headers = {} } = signData;
+
+      if (!uploadUrl || !publicUrl) {
+        throw new Error("Invalid presigned response from /api/b2-sign.");
+      }
+
+      await new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
         appState.activeXhr = xhr;
-        xhr.open('POST', endpointUrl, true);
+        xhr.open(method, uploadUrl, true);
+
+        // Apply signed headers from /api/b2-sign (such as Content-Type)
+        Object.entries(headers).forEach(([k, v]) => {
+          if (k.toLowerCase() !== "host" && k.toLowerCase() !== "content-length") {
+            xhr.setRequestHeader(k, v);
+          }
+        });
+        if (!headers["Content-Type"] && !headers["content-type"]) {
+          xhr.setRequestHeader("Content-Type", contentType);
+        }
 
         xhr.upload.onprogress = (evt) => {
-          if (evt.lengthComputable && typeof onProgress === 'function') {
+          if (evt.lengthComputable && typeof onProgress === "function") {
             onProgress(evt.loaded, evt.total);
           }
         };
 
         xhr.onload = () => {
           appState.activeXhr = null;
-          const respText = (xhr.responseText || '').trim();
-          if (xhr.status >= 200 && xhr.status < 300 && respText.startsWith('https://')) {
-            resolve(respText);
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve();
           } else {
-            reject(new Error(`Upload failed (${xhr.status}): ${respText.slice(0, 120)}`));
+            reject(new Error(`Backblaze B2 upload rejected (${xhr.status}): ${(xhr.responseText || "").slice(0, 120)}`));
           }
         };
 
         xhr.onerror = () => {
           appState.activeXhr = null;
-          reject(new Error('Network or CORS error during file transfer'));
+          reject(new Error("Network/CORS error during direct PUT to Backblaze B2."));
         };
 
         xhr.onabort = () => {
           appState.activeXhr = null;
-          reject(new Error('UPLOAD_CANCELLED'));
+          reject(new Error("UPLOAD_CANCELLED"));
         };
 
-        xhr.send(formData);
+        xhr.send(file);
       });
-    }
 
-    async function uploadFileToPermanentCloud(file, onProgress) {
-      // 1. For files <= 4.2 MB, attempt /api/upload Vercel proxy first
-      if (file.size <= PROXY_THRESHOLD_BYTES) {
-        try {
-          return await uploadMultipartWithProgress('/api/upload', file, onProgress);
-        } catch (proxyErr) {
-          if (proxyErr.message === 'UPLOAD_CANCELLED') throw proxyErr;
-          console.info('Proxy unavailable or failed, falling back to direct Catbox upload:', proxyErr.message);
-        }
-      }
-
-      // 2. Direct multipart upload to Catbox (supports up to 200 MB per file permanently)
-      return await uploadMultipartWithProgress('https://catbox.moe/user/api.php', file, onProgress);
+      return publicUrl;
     }
 
     window.cancelActiveUpload = function () {
@@ -1524,26 +1556,26 @@ service cloud.firestore {
         appState.activeXhr = null;
       }
       resetUploadProgressUI();
-      showToast('Upload cancelled.', true);
+      showToast("Upload cancelled.", true);
     };
 
     function resetUploadProgressUI() {
-      const submitBtn = document.getElementById('upload-submit-btn');
-      const progWrap = document.getElementById('upload-progress-wrap');
-      const cancelBtn = document.getElementById('upload-cancel-task-btn');
+      const submitBtn = document.getElementById("upload-submit-btn");
+      const progWrap = document.getElementById("upload-progress-wrap");
+      const cancelBtn = document.getElementById("upload-cancel-task-btn");
       submitBtn.disabled = false;
-      progWrap.classList.add('hidden');
-      cancelBtn.classList.add('hidden');
+      progWrap.classList.add("hidden");
+      cancelBtn.classList.add("hidden");
       appState.activeXhr = null;
     }
 
-    document.getElementById('upload-form').addEventListener('submit', async (e) => {
+    document.getElementById("upload-form").addEventListener("submit", async (e) => {
       e.preventDefault();
 
-      const folderId = document.getElementById('upload-folder-select').value;
-      const title = document.getElementById('upload-title-input').value.trim();
-      const subject = document.getElementById('upload-subject-select').value;
-      const note = document.getElementById('upload-note-input').value.trim();
+      const folderId = document.getElementById("upload-folder-select").value;
+      const title = document.getElementById("upload-title-input").value.trim();
+      const subject = document.getElementById("upload-subject-select").value;
+      const note = document.getElementById("upload-note-input").value.trim();
       const file = appState.selectedFile;
 
       const check = validateFileForFolder(file, folderId);
@@ -1553,31 +1585,31 @@ service cloud.firestore {
       }
 
       if (!title) {
-        showUploadError('Please enter a title for this resource.');
+        showUploadError("Please enter a title for this resource.");
         return;
       }
 
-      const submitBtn = document.getElementById('upload-submit-btn');
-      const progWrap = document.getElementById('upload-progress-wrap');
-      const progBar = document.getElementById('upload-progress-bar');
-      const progPct = document.getElementById('upload-progress-pct');
-      const progLabel = document.getElementById('upload-progress-label');
-      const bytesStatus = document.getElementById('upload-bytes-status');
-      const cancelBtn = document.getElementById('upload-cancel-task-btn');
+      const submitBtn = document.getElementById("upload-submit-btn");
+      const progWrap = document.getElementById("upload-progress-wrap");
+      const progBar = document.getElementById("upload-progress-bar");
+      const progPct = document.getElementById("upload-progress-pct");
+      const progLabel = document.getElementById("upload-progress-label");
+      const bytesStatus = document.getElementById("upload-bytes-status");
+      const cancelBtn = document.getElementById("upload-cancel-task-btn");
 
       submitBtn.disabled = true;
-      progWrap.classList.remove('hidden');
-      cancelBtn.classList.remove('hidden');
-      progBar.style.width = '3%';
-      progPct.textContent = '3%';
-      progLabel.textContent = 'Uploading to permanent cloud storage...';
+      progWrap.classList.remove("hidden");
+      cancelBtn.classList.remove("hidden");
+      progBar.style.width = "2%";
+      progPct.textContent = "2%";
+      progLabel.textContent = "Requesting Backblaze B2 upload signature...";
       bytesStatus.textContent = `0 MB / ${formatBytes(file.size)}`;
 
       const clientId = crypto.randomUUID();
       const createdAt = Date.now();
       const objectUrl = URL.createObjectURL(file);
 
-      // 1. Always save full Blob locally in IndexedDB for instant offline preview/download
+      // 1. Cache blob locally in IndexedDB ('StudyVaultLocalCache') for instant offline previews
       const localRecord = {
         id: clientId,
         clientId,
@@ -1586,9 +1618,10 @@ service cloud.firestore {
         subject,
         note,
         uploaderName: appState.userName,
+        uploaderUid: appState.userId || "local",
         fileName: file.name,
         fileSize: file.size,
-        fileType: file.type || 'application/octet-stream',
+        fileType: file.type || "application/octet-stream",
         fileExt: check.ext,
         isImage: check.isImage,
         createdAt,
@@ -1600,48 +1633,48 @@ service cloud.firestore {
         await saveToLocalDB(localRecord);
         appState.localItems.unshift(localRecord);
       } catch (idbErr) {
-        console.warn('Local IndexedDB save warning:', idbErr);
+        console.warn("IndexedDB save warning:", idbErr);
       }
 
-      // 2. Upload binary file to permanent cloud storage
-      let downloadUrl = '';
-      let inlineDataUrl = '';
-      let uploadErrorMsg = '';
-
+      // 2. Direct Presigned PUT to Backblaze B2
+      let publicFileUrl = "";
       try {
-        downloadUrl = await uploadFileToPermanentCloud(file, (loaded, total) => {
-          const pct = Math.min(94, Math.max(4, Math.round((loaded / total) * 94)));
+        publicFileUrl = await uploadFileToBackblazeB2(file, (loaded, total) => {
+          progLabel.textContent = "Uploading directly to Backblaze B2...";
+          const pct = Math.min(95, Math.max(4, Math.round((loaded / total) * 95)));
           progBar.style.width = `${pct}%`;
           progPct.textContent = `${pct}%`;
           bytesStatus.textContent = `${formatBytes(loaded)} / ${formatBytes(total)}`;
         });
-      } catch (cloudFileErr) {
-        if (cloudFileErr.message === 'UPLOAD_CANCELLED') return;
-        uploadErrorMsg = cloudFileErr.message;
-        console.warn('Cloud file transfer warning:', cloudFileErr);
+      } catch (b2Err) {
+        if (b2Err.message === "UPLOAD_CANCELLED") return;
 
-        if (file.size <= INLINE_FIRESTORE_LIMIT_BYTES) {
-          progLabel.textContent = 'Using compact cloud sync fallback...';
-          inlineDataUrl = await fileToDataURL(file);
+        console.warn("Backblaze B2 upload fallback:", b2Err.message);
+        resetUploadProgressUI();
+        closeUploadModal();
+        selectFolder(folderId);
+
+        if (b2Err.message.startsWith("SIGNER_UNREACHABLE")) {
+          showBackendAlert(
+            "Deploy api/b2-sign.js on Vercel for Cloud File Uploads",
+            "Your file was saved locally in IndexedDB on this browser, but /api/b2-sign is unreachable. Commit api/b2-sign.js to your GitHub repo on Vercel to enable 200 MB Backblaze B2 uploads across all devices."
+          );
+          showToast("Saved locally in IndexedDB. Deploy api/b2-sign.js on Vercel for cloud sharing.", true);
+        } else {
+          showBackendAlert("Backblaze B2 Upload Error", b2Err.message);
+          showToast(`Saved locally. Cloud upload error: ${b2Err.message}`, true);
         }
+        return;
       }
 
-      cancelBtn.classList.add('hidden');
+      cancelBtn.classList.add("hidden");
 
-      // 3. Publish verified metadata record to Firestore
+      // 3. Save metadata & publicUrl into Firestore
       if (!appState.firebaseReady || !db) {
         resetUploadProgressUI();
         closeUploadModal();
         selectFolder(folderId);
-        showToast(`Saved "${title}" locally. Check Firestore setup in top bar for cross-device sync.`, true);
-        return;
-      }
-
-      if (!downloadUrl && !inlineDataUrl) {
-        resetUploadProgressUI();
-        closeUploadModal();
-        selectFolder(folderId);
-        showToast(`Saved locally on this device (${uploadErrorMsg}).`, true);
+        showToast(`Uploaded to B2 & cached locally (Firestore offline).`, true);
         return;
       }
 
@@ -1650,9 +1683,9 @@ service cloud.firestore {
           await signInAnonymously(auth);
         }
 
-        progBar.style.width = '97%';
-        progPct.textContent = '97%';
-        progLabel.textContent = 'Syncing across all devices...';
+        progBar.style.width = "98%";
+        progPct.textContent = "98%";
+        progLabel.textContent = "Publishing metadata to Firestore...";
 
         const publicCol = collection(db, ...COLLECTION_PATH);
         await addDoc(publicCol, {
@@ -1665,16 +1698,15 @@ service cloud.firestore {
           uploaderUid: auth.currentUser.uid,
           fileName: file.name,
           fileSize: file.size,
-          fileType: file.type || 'application/octet-stream',
+          fileType: file.type || "application/octet-stream",
           fileExt: check.ext,
           isImage: check.isImage,
-          downloadUrl,
-          dataUrl: inlineDataUrl,
+          fileUrl: publicFileUrl,
           createdAt
         });
 
-        progBar.style.width = '100%';
-        progPct.textContent = '100%';
+        progBar.style.width = "100%";
+        progPct.textContent = "100%";
 
         setTimeout(() => {
           resetUploadProgressUI();
@@ -1683,220 +1715,215 @@ service cloud.firestore {
           showToast(`Published "${title}" (${formatBytes(file.size)}) to ${FOLDER_CONFIG[folderId].heading}!`);
         }, 200);
       } catch (firestoreErr) {
-        console.error('Firestore publish error:', firestoreErr);
+        console.error("Firestore publish error:", firestoreErr);
         resetUploadProgressUI();
         closeUploadModal();
         selectFolder(folderId);
-        openCloudDiagModal();
-        showToast(`Firestore rules blocked publish (${firestoreErr.code || firestoreErr.message}).`, true);
+        showToast(`File uploaded to B2, but Firestore sync failed (${firestoreErr.message}).`, true);
       }
     });
 
-    // -----------------------------------------------------------------------
-    // H. CORS-PROOF CROSS-DEVICE PREVIEW & DOWNLOAD HANDLERS
-    // -----------------------------------------------------------------------
+    // =======================================================================
+    // 9. IN-APP PREVIEW, DOWNLOAD & DELETE HANDLERS
+    // =======================================================================
     function findItemByEncodedId(encodedId) {
       const id = decodeURIComponent(encodedId);
-      return getMergedItems().find(i => i.id === id || i.clientId === id);
-    }
-
-    window.downloadResourceById = async function (encodedId) {
-      const item = findItemByEncodedId(encodedId);
-      if (!item) {
-        showToast('File record not found.', true);
-        return;
-      }
-
-      const url = item.localObjectUrl || item.downloadUrl || item.dataUrl || '';
-      if (!url) {
-        showToast('Download link unavailable for this item.', true);
-        return;
-      }
-
-      const targetFilename = item.fileName || `${item.title}.${item.fileExt || 'pdf'}`;
-      showToast(`Downloading "${targetFilename}"...`);
-
-      // 1. Local Blob URL or inline Data URL -> Instant direct download
-      if (url.startsWith('blob:') || url.startsWith('data:')) {
-        triggerAnchorDownload(url, targetFilename);
-        return;
-      }
-
-      // 2. Remote Cloud URL -> Try CORS blob fetch for clean filename, otherwise trigger direct anchor cleanly
-      try {
-        const resp = await fetch(url, { mode: 'cors' });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const blob = await resp.blob();
-        const blobUrl = URL.createObjectURL(blob);
-        triggerAnchorDownload(blobUrl, targetFilename);
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
-      } catch (err) {
-        const a = document.createElement('a');
-        a.href = url;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.download = targetFilename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      }
-    };
-
-    function triggerAnchorDownload(href, filename) {
-      const a = document.createElement('a');
-      a.href = href;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      return getMergedItems().find((i) => i.id === id || i.clientId === id);
     }
 
     window.openPreviewById = function (encodedId) {
       const item = findItemByEncodedId(encodedId);
       if (!item) return;
 
-      const url = item.localObjectUrl || item.downloadUrl || item.dataUrl || '';
-      if (!url) {
-        showToast('Preview unavailable for this file.', true);
+      const localUrl = item.localObjectUrl || "";
+      const remoteUrl = item.fileUrl || item.downloadUrl || "";
+      const previewUrl = localUrl || remoteUrl;
+      const downloadHref = remoteUrl || localUrl;
+
+      if (!previewUrl) {
+        showToast("File URL unavailable for this resource.", true);
         return;
       }
 
-      const body = document.getElementById('preview-modal-body');
-      document.getElementById('preview-modal-title').textContent = item.title;
-      document.getElementById('preview-modal-meta').textContent =
+      const body = document.getElementById("preview-modal-body");
+      document.getElementById("preview-modal-title").textContent = item.title;
+      document.getElementById("preview-modal-meta").textContent =
         `Uploaded by ${item.uploaderName} • ${item.subject} • ${formatBytes(item.fileSize)}`;
 
-      const dlBtn = document.getElementById('preview-modal-download-btn');
-      dlBtn.onclick = () => downloadResourceById(encodedId);
+      const dlLink = document.getElementById("preview-modal-download-link");
+      dlLink.href = downloadHref;
+      dlLink.setAttribute("download", item.fileName || `${item.title}.${item.fileExt || "pdf"}`);
+
+      const ext = (item.fileExt || "").toLowerCase();
 
       if (item.isImage) {
         body.innerHTML = `
           <img
-            src="${escapeHTML(url)}"
+            src="${escapeHTML(previewUrl)}"
             alt="${escapeHTML(item.title)}"
-            class="max-h-[74vh] max-w-full object-contain rounded-xl shadow-md"
+            class="max-h-[75vh] max-w-full object-contain rounded-xl shadow-md"
           />
         `;
-      } else {
-        const viewerUrl = url.startsWith('blob:') || url.startsWith('data:')
-          ? url
-          : `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(url)}`;
+      } else if (ext === "pdf") {
         body.innerHTML = `
-          <iframe
-            src="${escapeHTML(viewerUrl)}"
-            title="${escapeHTML(item.title)}"
-            class="w-full h-[74vh] rounded-xl border border-slate-200 bg-white"
-          ></iframe>
+          <object
+            data="${escapeHTML(previewUrl)}"
+            type="application/pdf"
+            class="w-full h-[75vh] rounded-xl border border-slate-200 bg-white"
+          >
+            <iframe
+              src="${escapeHTML(previewUrl)}"
+              title="${escapeHTML(item.title)}"
+              class="w-full h-[75vh] rounded-xl border border-slate-200 bg-white"
+            ></iframe>
+          </object>
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="bg-white p-8 rounded-2xl border border-slate-200 text-center max-w-md space-y-3 shadow-xs">
+            <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 font-mono text-sm font-bold flex items-center justify-center mx-auto">
+              ${escapeHTML(ext.toUpperCase() || "FILE")}
+            </div>
+            <h4 class="text-base font-bold text-slate-900">${escapeHTML(item.fileName || item.title)}</h4>
+            <p class="text-xs text-slate-500">
+              In-browser preview is available for PDFs and images. Click <strong>Download</strong> above to open this ${escapeHTML(ext.toUpperCase())} archive/document (${formatBytes(item.fileSize)}).
+            </p>
+          </div>
         `;
       }
 
-      setModalOpen('preview-modal', true);
+      setModalOpen("preview-modal", true);
     };
 
     window.closePreviewModal = function () {
-      setModalOpen('preview-modal', false);
-      document.getElementById('preview-modal-body').innerHTML = '';
+      setModalOpen("preview-modal", false);
+      document.getElementById("preview-modal-body").innerHTML = "";
     };
 
-    // -----------------------------------------------------------------------
-    // I. TOAST NOTIFICATION & EVENT WIRING
-    // -----------------------------------------------------------------------
+    window.deleteResourceById = async function (encodedId) {
+      const item = findItemByEncodedId(encodedId);
+      if (!item) return;
+
+      // Remove from local IndexedDB state
+      if (item.clientId) {
+        await deleteFromLocalDB(item.clientId);
+        appState.localItems = appState.localItems.filter((i) => i.clientId !== item.clientId);
+      }
+
+      // Remove from Firestore if synced
+      if (item.isCloudDoc && item.id && db && appState.firebaseReady) {
+        try {
+          await deleteDoc(doc(db, ...COLLECTION_PATH, item.id));
+          showToast(`Deleted "${item.title}".`);
+        } catch (err) {
+          console.warn("Firestore delete error:", err);
+          showToast(`Removed locally (Cloud delete error: ${err.message}).`, true);
+        }
+      } else {
+        renderWorkspace();
+        showToast(`Removed "${item.title}" from local cache.`);
+      }
+    };
+
+    // =======================================================================
+    // 10. TOAST NOTIFICATION & DOM EVENT WIRING
+    // =======================================================================
     let toastTimer = null;
     function showToast(msg, isError = false) {
-      const banner = document.getElementById('toast-banner');
-      const dot = document.getElementById('toast-dot');
-      const text = document.getElementById('toast-message');
+      const banner = document.getElementById("toast-banner");
+      const dot = document.getElementById("toast-dot");
+      const text = document.getElementById("toast-message");
 
       text.textContent = msg;
-      dot.className = `w-2 h-2 rounded-full shrink-0 ${isError ? 'bg-rose-400' : 'bg-emerald-400'}`;
+      dot.className = `w-2 h-2 rounded-full shrink-0 ${isError ? "bg-rose-400" : "bg-emerald-400"}`;
 
-      banner.classList.remove('hidden');
-      banner.classList.add('flex');
+      banner.classList.remove("hidden");
+      banner.classList.add("flex");
 
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
-        banner.classList.add('hidden');
-        banner.classList.remove('flex');
-      }, 3400);
+        banner.classList.add("hidden");
+        banner.classList.remove("flex");
+      }, 3600);
     }
 
-    window.addEventListener('DOMContentLoaded', async () => {
+    window.addEventListener("DOMContentLoaded", async () => {
       if (window.lucide) window.lucide.createIcons();
       initUserIdentity();
 
-      // Immediately render local IndexedDB items so UI is interactive right away
+      // Load local IndexedDB cache immediately so UI is instant
       appState.localItems = await loadAllFromLocalDB();
-      document.getElementById('loading-state').classList.add('hidden');
+      document.getElementById("loading-state").classList.add("hidden");
       renderWorkspace();
 
-      // Connect Firebase Firestore real-time backend in background
+      // Connect Firebase Firestore real-time backend
       initCloudBackend();
 
-      // Search input
-      document.getElementById('search-input').addEventListener('input', (e) => {
+      // Search bar
+      document.getElementById("search-input").addEventListener("input", (e) => {
         appState.searchQuery = e.target.value;
         renderWorkspace();
       });
 
-      // Sort selector
-      document.getElementById('sort-select').addEventListener('change', (e) => {
+      // Sort dropdown
+      document.getElementById("sort-select").addEventListener("change", (e) => {
         appState.sortBy = e.target.value;
         renderWorkspace();
       });
 
       // Subject filter pills
-      document.querySelectorAll('.subj-pill').forEach((pill) => {
-        pill.addEventListener('click', () => {
+      document.querySelectorAll(".subj-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
           appState.activeSubject = pill.dataset.subj;
-          document.querySelectorAll('.subj-pill').forEach((p) => {
+          document.querySelectorAll(".subj-pill").forEach((p) => {
             if (p.dataset.subj === appState.activeSubject) {
-              p.className = 'subj-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white whitespace-nowrap transition cursor-pointer';
+              p.className = "subj-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white whitespace-nowrap transition cursor-pointer";
             } else {
-              p.className = 'subj-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 whitespace-nowrap transition cursor-pointer';
+              p.className = "subj-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 whitespace-nowrap transition cursor-pointer";
             }
           });
           renderWorkspace();
         });
       });
 
-      // Upload modal folder select change
-      document.getElementById('upload-folder-select').addEventListener('change', (e) => {
+      // Upload folder selector change
+      document.getElementById("upload-folder-select").addEventListener("change", (e) => {
         syncUploadModalRules(e.target.value);
       });
 
       // File input & drag-and-drop
-      const fileInput = document.getElementById('upload-file-input');
-      const dropzone = document.getElementById('file-dropzone');
+      const fileInput = document.getElementById("upload-file-input");
+      const dropzone = document.getElementById("file-dropzone");
 
-      fileInput.addEventListener('change', (e) => {
+      fileInput.addEventListener("change", (e) => {
         if (e.target.files && e.target.files[0]) {
           handleFileChosen(e.target.files[0]);
         }
       });
 
-      dropzone.addEventListener('dragover', (e) => {
+      dropzone.addEventListener("dragover", (e) => {
         e.preventDefault();
-        dropzone.classList.add('dropzone-active');
+        dropzone.classList.add("dropzone-active");
       });
 
-      dropzone.addEventListener('dragleave', () => {
-        dropzone.classList.remove('dropzone-active');
+      dropzone.addEventListener("dragleave", () => {
+        dropzone.classList.remove("dropzone-active");
       });
 
-      dropzone.addEventListener('drop', (e) => {
+      dropzone.addEventListener("drop", (e) => {
         e.preventDefault();
-        dropzone.classList.remove('dropzone-active');
+        dropzone.classList.remove("dropzone-active");
         if (e.dataTransfer.files && e.dataTransfer.files[0]) {
           handleFileChosen(e.dataTransfer.files[0]);
         }
       });
 
-      // Close modals on Escape key
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
+      // Escape key closes open modals
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
           closePreviewModal();
           closeUploadModal();
-          closeCloudDiagModal();
+          closeStatusModal();
           if (appState.userName) closeNameModal();
         }
       });
